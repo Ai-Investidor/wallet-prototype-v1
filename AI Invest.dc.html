@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<style>
+body{margin:0;background:#e6e2da;font-family:'Public Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;line-height:1.6;color:#14181a;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{text-wrap:balance;margin:0}
+a{color:#1f7a4d;text-decoration:none}
+a:hover{color:#14181a;text-decoration:underline}
+button{font:inherit;color:inherit}
+::selection{background:rgba(31,122,77,.12);color:#14181a}
+:focus-visible{outline:2px solid #1f7a4d;outline-offset:3px}
+@keyframes pulseDot{0%{box-shadow:0 0 0 0 rgba(31,122,77,.45)}70%{box-shadow:0 0 0 8px rgba(31,122,77,0)}100%{box-shadow:0 0 0 0 rgba(31,122,77,0)}}
+@keyframes shimmer{0%{background-position:-320px 0}100%{background-position:320px 0}}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</helmet>
+<div style="min-height:100vh;padding:0 0 40px">
+  <div style="position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:20px;height:46px;padding:0 20px;background:#14181a;color:#faf8f4">
+    <span style="font:800 .74rem 'Archivo';letter-spacing:.06em;text-transform:uppercase">AI Invest · protótipo de interface</span>
+    <div style="display:flex;gap:2px;padding:2px;border:1px solid rgba(250,248,244,.22);border-radius:3px">
+      <button onClick="{{ verCliente }}" style="border:0;background:{{ btnClienteBg }};color:{{ btnClienteFg }};font:700 .72rem 'Archivo';padding:4px 10px;border-radius:2px;cursor:pointer">Cliente</button>
+      <button onClick="{{ verAdmin }}" style="border:0;background:{{ btnAdminBg }};color:{{ btnAdminFg }};font:700 .72rem 'Archivo';padding:4px 10px;border-radius:2px;cursor:pointer">Admin</button>
+    </div>
+    <div style="display:flex;gap:2px;padding:2px;border:1px solid rgba(250,248,244,.22);border-radius:3px">
+      <button onClick="{{ verDesktop }}" style="border:0;background:{{ btnDeskBg }};color:{{ btnDeskFg }};font:700 .72rem 'Archivo';padding:4px 10px;border-radius:2px;cursor:pointer">Desktop</button>
+      <button onClick="{{ verAmbos }}" style="border:0;background:{{ btnAmbosBg }};color:{{ btnAmbosFg }};font:700 .72rem 'Archivo';padding:4px 10px;border-radius:2px;cursor:pointer">Desktop + 375</button>
+    </div>
+    <span style="margin-left:auto;font:400 .74rem 'Public Sans';color:rgba(250,248,244,.6)">{{ rotaAtual }}</span>
+  </div>
+
+  <div style="display:flex;gap:28px;align-items:flex-start;padding:28px 24px">
+    <sc-for list="{{ frames }}" as="f" hint-placeholder-count="2">
+      <div style="flex:none;display:flex;flex-direction:column;gap:8px">
+        <span style="font:800 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">{{ f.label }}</span>
+        <div style="position:relative;display:flex;width:{{ f.w }};height:{{ f.h }};background:#faf8f4;border:1px solid rgba(20,24,26,.22);border-radius:8px;overflow:hidden;box-shadow:0 1px 2px rgba(20,24,26,.05),0 10px 28px -14px rgba(20,24,26,.18)">
+
+          <sc-if value="{{ shellFull }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;width:100%;overflow:auto">
+              <div style="display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 20px;border-bottom:1px solid rgba(20,24,26,.12);flex:none">
+                <span style="font:800 .84rem 'Archivo';letter-spacing:-.01em">AI Invest</span>
+                <button onClick="{{ sair }}" style="border:0;background:none;font:700 .78rem 'Archivo';color:#4a5156;cursor:pointer">Sair</button>
+              </div>
+              <div style="flex:1;display:flex;justify-content:center;padding:{{ f.padFull }}">
+                <div style="width:100%;max-width:720px">
+
+                  <sc-if value="{{ qAberto }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-direction:column;gap:28px">
+                      <div style="display:flex;flex-direction:column;gap:10px">
+                        <div style="display:flex;align-items:baseline;justify-content:space-between">
+                          <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Avaliação de perfil</span>
+                          <span style="font:700 .72rem 'Archivo';color:#4a5156;font-variant-numeric:tabular-nums">{{ qContador }}</span>
+                        </div>
+                        <div style="height:4px;background:#f2efe8;border-radius:3px;overflow:hidden">
+                          <div style="height:100%;width:{{ qProgresso }};background:#1f7a4d;transition:width .26s cubic-bezier(.2,.7,.2,1)"></div>
+                        </div>
+                      </div>
+                      <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em;max-width:24ch">{{ qTitulo }}</h1>
+                      <div style="display:flex;flex-direction:column;gap:10px">
+                        <sc-for list="{{ qOpcoes }}" as="o" hint-placeholder-count="4">
+                          <button onClick="{{ o.pick }}" style="display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 18px;background:{{ o.bg }};border:1px solid {{ o.borda }};border-radius:3px;cursor:pointer;transition:border-color .2s,background .2s">
+                            <span style="flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px;font:700 .68rem 'Archivo';color:#4a5156">{{ o.tecla }}</span>
+                            <span style="font:400 .92rem/1.5 'Public Sans';color:#14181a">{{ o.texto }}</span>
+                          </button>
+                        </sc-for>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:16px;padding-top:6px;border-top:1px solid rgba(20,24,26,.12)">
+                        <button onClick="{{ qVoltar }}" style="display:flex;align-items:center;gap:8px;border:1px solid #14181a;background:none;padding:9px 14px;border-radius:3px;font:700 .82rem 'Archivo';cursor:pointer">Voltar</button>
+                        <span style="font:400 .78rem 'Public Sans';color:#666b70">Use as teclas 1 a 4 para responder. A resposta avança sozinha.</span>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ qResultado }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:24px">
+                      <div style="display:flex;align-items:center;gap:8px;font:400 .84rem 'Public Sans';color:#666b70"><i class="bi bi-check-circle" style="color:#1f7a4d"></i>Avaliação concluída em 19 de agosto de 2026 · 5 de 5 respostas</div>
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Resultado</span>
+                        <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Seu perfil é <em style="font-style:normal;color:#1f7a4d">moderado</em></h1>
+                        <p style="max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156;margin:0">Pontuação 42 de 100. A faixa moderada vai de 26 a 50 pontos. A carteira abaixo é a recomendada para esse perfil na competência de agosto de 2026.</p>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:14px;padding:14px 16px;background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:6px">
+                        <div style="display:flex;gap:3px">
+                          <span style="width:8px;height:8px;background:#1f7a4d;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                          <span style="width:8px;height:8px;background:#1f7a4d;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                          <span style="width:8px;height:8px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                          <span style="width:8px;height:8px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                        </div>
+                        <span style="font:800 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#1f7a4d">Moderado</span>
+                        <span style="font:400 .84rem 'Public Sans';color:#4a5156">Tolera oscilação moderada em troca de retorno acima da inflação.</span>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:10px;padding:16px;background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:6px;max-width:680px">
+                        <div style="display:flex;align-items:center;gap:8px;font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#4a5156"><i class="bi bi-shield-check" style="font-size:16px"></i>Aviso legal</div>
+                        <p style="margin:0;font:400 .84rem/1.55 'Public Sans';color:#4a5156">Carteira recomendada com base no seu perfil declarado. Não constitui oferta ou garantia de rentabilidade. Rentabilidade passada não garante resultados futuros.</p>
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:10px">
+                        <button onClick="{{ irPainel }}" style="display:flex;align-items:center;gap:10px;background:#1f7a4d;color:#faf8f4;border:0;padding:11px 18px;border-radius:3px;font:700 .88rem 'Archivo';cursor:pointer">Ir para o painel<i class="bi bi-arrow-right"></i></button>
+                        <button onClick="{{ qRefazer }}" style="border:1px solid #14181a;background:none;padding:11px 18px;border-radius:3px;font:700 .88rem 'Archivo';cursor:pointer">Refazer avaliação</button>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ shellApp }}" hint-placeholder-val="{{ true }}">
+            <sc-if value="{{ f.wide }}" hint-placeholder-val="{{ true }}">
+              <div style="flex:none;width:248px;display:flex;flex-direction:column;background:#f2efe8;border-right:1px solid rgba(20,24,26,.12)">
+                <div style="display:flex;align-items:center;gap:9px;padding:22px 22px 18px">
+                  <span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:#14181a;color:#faf8f4;border-radius:3px;font:800 .72rem 'Archivo'">AI</span>
+                  <span style="font:800 .92rem 'Archivo';letter-spacing:-.01em">AI Invest</span>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;gap:4px;padding:0 12px;overflow:auto">
+                  <sc-for list="{{ nav }}" as="g" hint-placeholder-count="3">
+                    <div style="display:flex;flex-direction:column;gap:2px;padding:10px 0 6px">
+                      <span style="padding:0 14px 6px;font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">{{ g.grupo }}</span>
+                      <sc-for list="{{ g.itens }}" as="it" hint-placeholder-count="2">
+                        <button onClick="{{ it.go }}" style="position:relative;display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:{{ it.bg }};color:{{ it.fg }};font-family:'Public Sans';font-size:.88rem;font-weight:{{ it.peso }};padding:10px 14px;border-radius:3px;cursor:pointer">
+                          <span style="position:absolute;left:0;top:6px;bottom:6px;width:2px;background:{{ it.barra }}"></span>
+                          <i class="bi {{ it.icone }}" style="font-size:18px"></i>{{ it.rotulo }}
+                        </button>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+                <sc-if value="{{ ehCliente }}" hint-placeholder-val="{{ true }}">
+                  <div style="margin:12px;padding:14px;background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:6px;display:flex;flex-direction:column;gap:8px">
+                    <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Seu perfil</span>
+                    <div style="display:flex;align-items:center;gap:10px">
+                      <div style="display:flex;gap:3px">
+                        <span style="width:8px;height:8px;background:#1f7a4d;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                        <span style="width:8px;height:8px;background:#1f7a4d;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                        <span style="width:8px;height:8px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                        <span style="width:8px;height:8px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                      </div>
+                      <span style="font:800 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#14181a">Moderado</span>
+                    </div>
+                    <button onClick="{{ refazerAvaliacao }}" style="align-self:flex-start;border:0;background:none;padding:0;font:400 .78rem 'Public Sans';color:#1f7a4d;cursor:pointer;text-decoration:underline">Refazer avaliação</button>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-if>
+
+            <div style="flex:1;min-width:0;display:flex;flex-direction:column">
+              <div style="flex:none;display:flex;align-items:center;gap:12px;height:60px;padding:{{ f.padTop }};background:#faf8f4;border-bottom:1px solid rgba(20,24,26,.12)">
+                <sc-if value="{{ f.narrow }}" hint-placeholder-val="{{ false }}">
+                  <button onClick="{{ abrirNav }}" style="flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border:1px solid rgba(20,24,26,.12);background:#faf8f4;border-radius:3px;cursor:pointer"><i class="bi bi-list" style="font-size:20px"></i></button>
+                </sc-if>
+                <span style="font:700 1rem 'Archivo';letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ tituloRota }}</span>
+                <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+                  <sc-if value="{{ temCompetencia }}" hint-placeholder-val="{{ true }}">
+                    <div style="position:relative">
+                      <button onClick="{{ toggleMes }}" style="display:flex;align-items:center;gap:8px;height:34px;padding:0 11px;background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:3px;font:700 .78rem 'Archivo';cursor:pointer;font-variant-numeric:tabular-nums"><i class="bi bi-calendar3" style="font-size:14px;color:#4a5156"></i>{{ mesLabel }}<i class="bi bi-chevron-down" style="font-size:11px;color:#666b70"></i></button>
+                      <sc-if value="{{ mesAberto }}" hint-placeholder-val="{{ false }}">
+                        <div style="position:absolute;top:40px;right:0;z-index:20;width:180px;background:#faf8f4;border:1px solid rgba(20,24,26,.22);border-radius:6px;box-shadow:0 1px 2px rgba(20,24,26,.05),0 16px 36px -16px rgba(20,24,26,.22);overflow:hidden">
+                          <sc-for list="{{ meses }}" as="m" hint-placeholder-count="4">
+                            <button onClick="{{ m.pick }}" style="display:flex;align-items:center;justify-content:space-between;width:100%;border:0;border-bottom:1px solid rgba(20,24,26,.12);background:{{ m.bg }};padding:9px 12px;font-family:'Public Sans';font-size:.84rem;font-weight:{{ m.peso }};text-align:left;cursor:pointer">{{ m.label }}<i class="bi {{ m.icone }}" style="font-size:12px;color:#1f7a4d"></i></button>
+                          </sc-for>
+                        </div>
+                      </sc-if>
+                    </div>
+                  </sc-if>
+                  <div style="position:relative">
+                    <button onClick="{{ toggleUser }}" style="display:flex;align-items:center;gap:7px;border:0;background:none;padding:0;cursor:pointer">
+                      <span style="display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#14181a;color:#faf8f4;font:700 .7rem 'Archivo'">{{ iniciais }}</span>
+                      <i class="bi bi-chevron-down" style="font-size:11px;color:#666b70"></i>
+                    </button>
+                    <sc-if value="{{ userAberto }}" hint-placeholder-val="{{ false }}">
+                      <div style="position:absolute;top:40px;right:0;z-index:20;width:210px;background:#faf8f4;border:1px solid rgba(20,24,26,.22);border-radius:6px;box-shadow:0 1px 2px rgba(20,24,26,.05),0 16px 36px -16px rgba(20,24,26,.22);overflow:hidden">
+                        <div style="padding:11px 13px;border-bottom:1px solid rgba(20,24,26,.12)">
+                          <div style="font:600 .84rem 'Public Sans'">{{ nomeUsuario }}</div>
+                          <div style="font:400 .74rem 'Public Sans';color:#666b70">{{ emailUsuario }}</div>
+                        </div>
+                        <button onClick="{{ irConta }}" style="display:flex;align-items:center;gap:9px;width:100%;border:0;border-bottom:1px solid rgba(20,24,26,.12);background:none;padding:10px 13px;font:400 .84rem 'Public Sans';text-align:left;cursor:pointer"><i class="bi bi-person" style="font-size:15px"></i>Minha conta</button>
+                        <button onClick="{{ alternarVisao }}" style="display:flex;align-items:center;gap:9px;width:100%;border:0;border-bottom:1px solid rgba(20,24,26,.12);background:none;padding:10px 13px;font:400 .84rem 'Public Sans';text-align:left;cursor:pointer"><i class="bi bi-arrow-left-right" style="font-size:15px"></i>{{ labelAlternar }}</button>
+                        <button onClick="{{ sair }}" style="display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;padding:10px 13px;font:400 .84rem 'Public Sans';text-align:left;cursor:pointer"><i class="bi bi-box-arrow-right" style="font-size:15px"></i>Sair</button>
+                      </div>
+                    </sc-if>
+                  </div>
+                </div>
+              </div>
+
+              <div style="flex:1;overflow:auto">
+                <div style="max-width:1200px;padding:{{ f.pad }};display:flex;flex-direction:column;gap:32px">
+
+                  <sc-if value="{{ ePainel }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Painel do investidor · {{ mesLabel }}</span>
+                      <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Sua carteira foi revisada em agosto</h1>
+                      <p style="margin:0;max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">A revisão de agosto trocou um ativo e ajustou dois pesos. O relatório completo do mês está disponível para download.</p>
+                    </div>
+                    <div style="display:grid;grid-template-columns:{{ f.kpi }};gap:1px;background:rgba(20,24,26,.12);border:1px solid rgba(20,24,26,.12);border-radius:6px;overflow:hidden">
+                      <sc-for list="{{ kpisCliente }}" as="k" hint-placeholder-count="4">
+                        <div style="background:#faf8f4;padding:20px 18px;display:flex;flex-direction:column;gap:6px">
+                          <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">{{ k.rotulo }}</span>
+                          <span style="font:800 2.4rem/1 'Archivo';letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:{{ k.cor }}">{{ k.valor }}</span>
+                          <span style="font:400 .78rem 'Public Sans';color:#666b70">{{ k.nota }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div style="display:grid;grid-template-columns:{{ f.dois }};gap:24px;align-items:start">
+                      <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px">
+                          <span style="font:700 .92rem 'Archivo'">{{ nomeCarteira }}</span>
+                          <span style="display:flex;align-items:center;gap:7px"><span style="width:7px;height:7px;border-radius:50%;background:#1f7a4d;animation:pulseDot 2s infinite"></span><span style="font:700 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#1f7a4d">{{ mesLabel }}</span></span>
+                        </div>
+                        <div style="border-top:1.5px dashed rgba(20,24,26,.22);padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+                          <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Alocação por classe</span>
+                          <div style="display:flex;height:10px;border-radius:3px;overflow:hidden">
+                            <sc-for list="{{ fita }}" as="s" hint-placeholder-count="3">
+                              <div onMouseEnter="{{ s.enter }}" onMouseLeave="{{ s.leave }}" style="width:{{ s.w }};background:{{ s.cor }};transition:background .2s"></div>
+                            </sc-for>
+                          </div>
+                          <div style="display:flex;flex-wrap:wrap;gap:6px 14px">
+                            <sc-for list="{{ fita }}" as="s" hint-placeholder-count="3">
+                              <span style="font-family:'Public Sans';font-size:.78rem;font-weight:{{ s.peso }};color:#4a5156;font-variant-numeric:tabular-nums">{{ s.texto }}</span>
+                            </sc-for>
+                          </div>
+                        </div>
+                        <div style="border-top:1px solid rgba(20,24,26,.12);padding:11px 18px;font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Composição · {{ qtdAtivos }} ativos</div>
+                        <sc-for list="{{ composicao }}" as="a" hint-placeholder-count="4">
+                          <div style="display:grid;grid-template-columns:{{ f.linha }};gap:10px 14px;align-items:center;padding:12px 18px;border-top:1px solid rgba(20,24,26,.12);cursor:default">
+                            <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                              <span style="flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px;font:700 .62rem 'Archivo';color:#4a5156">{{ a.ini }}</span>
+                              <span style="display:flex;flex-direction:column;min-width:0">
+                                <span style="font:600 .88rem 'Public Sans';white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.nome }}</span>
+                                <span style="font:400 .76rem 'Public Sans';color:#666b70">{{ a.classe }}</span>
+                              </span>
+                            </div>
+                            <span style="display:flex;align-items:center;gap:6px;color:{{ a.cor }}"><i class="bi {{ a.icone }}" style="font-size:14px"></i><span style="font:800 .68rem 'Archivo';letter-spacing:.06em;text-transform:uppercase">{{ a.status }}</span></span>
+                            <span style="min-width:44px;text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums">{{ a.pesoFmt }}</span>
+                          </div>
+                        </sc-for>
+                        <div style="display:flex;justify-content:flex-end;padding:14px 18px;border-top:1.5px dashed rgba(20,24,26,.22)">
+                          <button onClick="{{ irCarteira }}" style="display:flex;align-items:center;gap:9px;border:1px solid #14181a;background:none;padding:9px 15px;border-radius:3px;font:700 .84rem 'Archivo';cursor:pointer">Ver carteira completa<i class="bi bi-arrow-right" style="font-size:14px"></i></button>
+                        </div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:24px">
+                        <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                          <div style="display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                            <span style="font:700 .92rem 'Archivo'">Movimentações do mês</span>
+                            <i class="bi bi-arrow-left-right" style="font-size:16px;color:#4a5156"></i>
+                          </div>
+                          <sc-for list="{{ movResumo }}" as="m" hint-placeholder-count="4">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                              <span style="font:400 .84rem 'Public Sans';color:#14181a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ m.nome }}</span>
+                              <span style="flex:none;display:flex;align-items:center;gap:6px;color:{{ m.cor }}"><i class="bi {{ m.icone }}" style="font-size:13px"></i><span style="font:800 .66rem 'Archivo';letter-spacing:.06em;text-transform:uppercase">{{ m.status }}</span></span>
+                            </div>
+                          </sc-for>
+                          <div style="padding:13px 18px"><button onClick="{{ irMovimentacoes }}" style="border:0;background:none;padding:0;font:700 .82rem 'Archivo';color:#1f7a4d;cursor:pointer">Ver detalhes</button></div>
+                        </div>
+                        <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:12px">
+                          <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Último relatório</span>
+                          <div style="display:flex;align-items:flex-start;gap:13px">
+                            <i class="bi bi-file-earmark-text" style="font-size:22px;color:#14181a"></i>
+                            <div style="display:flex;flex-direction:column">
+                              <span style="font:700 .92rem 'Archivo'">Relatório de Performance — Agosto/2026</span>
+                              <span style="font:400 .78rem 'Public Sans';color:#666b70;font-variant-numeric:tabular-nums">Gerado em 01/09/2026 · 471 KB</span>
+                            </div>
+                          </div>
+                          <button onClick="{{ baixar }}" style="align-self:flex-start;display:flex;align-items:center;gap:9px;background:#1f7a4d;color:#faf8f4;border:0;padding:10px 16px;border-radius:3px;font:700 .84rem 'Archivo';cursor:pointer"><i class="bi bi-download" style="font-size:15px"></i>Baixar PDF</button>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ eMinhaCarteira }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Minha carteira · {{ mesLabel }}</span>
+                      <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">{{ nomeCarteira }}</h1>
+                      <p style="margin:0;max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">Composição, movimentações do mês e rentabilidade comparada aos benchmarks. Todos os dados seguem a competência selecionada na barra superior.</p>
+                    </div>
+                    <div style="display:flex;gap:2px;border-bottom:1px solid rgba(20,24,26,.12)">
+                      <sc-for list="{{ abasCarteira }}" as="t" hint-placeholder-count="3">
+                        <button onClick="{{ t.go }}" style="border:0;border-bottom:2px solid {{ t.borda }};background:none;padding:10px 14px;font-family:'Archivo';font-size:.86rem;font-weight:700;color:{{ t.cor }};cursor:pointer">{{ t.rotulo }}</button>
+                      </sc-for>
+                    </div>
+
+                    <sc-if value="{{ abaComposicao }}" hint-placeholder-val="{{ true }}">
+                      <div style="display:flex;flex-direction:column;gap:24px">
+                        <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px">
+                            <span style="font:700 .92rem 'Archivo'">{{ nomeCarteira }}</span>
+                            <span style="display:flex;align-items:center;gap:7px"><span style="width:7px;height:7px;border-radius:50%;background:#1f7a4d;animation:pulseDot 2s infinite"></span><span style="font:700 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#1f7a4d">{{ mesLabel }}</span></span>
+                          </div>
+                          <div style="border-top:1.5px dashed rgba(20,24,26,.22);padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+                            <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Alocação por classe</span>
+                            <div style="display:flex;height:10px;border-radius:3px;overflow:hidden">
+                              <sc-for list="{{ fita }}" as="s" hint-placeholder-count="3">
+                                <div onMouseEnter="{{ s.enter }}" onMouseLeave="{{ s.leave }}" style="width:{{ s.w }};background:{{ s.cor }};transition:background .2s"></div>
+                              </sc-for>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;gap:6px 14px">
+                              <sc-for list="{{ fita }}" as="s" hint-placeholder-count="3">
+                                <span style="font-family:'Public Sans';font-size:.78rem;font-weight:{{ s.peso }};color:#4a5156;font-variant-numeric:tabular-nums">{{ s.texto }}</span>
+                              </sc-for>
+                            </div>
+                          </div>
+                          <div style="display:grid;grid-template-columns:{{ f.linha }};gap:10px 14px;border-top:1px solid rgba(20,24,26,.12);padding:11px 18px">
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Composição · {{ qtdAtivos }} ativos</span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;display:{{ f.hideCell }}">Movimentação</span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Peso</span>
+                          </div>
+                          <sc-for list="{{ composicao }}" as="a" hint-placeholder-count="4">
+                            <div style="display:grid;grid-template-columns:{{ f.linha }};gap:10px 14px;align-items:center;padding:12px 18px;border-top:1px solid rgba(20,24,26,.12)">
+                              <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                                <span style="flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px;font:700 .62rem 'Archivo';color:#4a5156">{{ a.ini }}</span>
+                                <span style="display:flex;flex-direction:column;min-width:0">
+                                  <span style="font:600 .88rem 'Public Sans'">{{ a.nome }}</span>
+                                  <span style="font:400 .76rem 'Public Sans';color:#666b70">{{ a.classe }}</span>
+                                </span>
+                              </div>
+                              <span style="display:flex;align-items:center;gap:6px;color:{{ a.cor }}"><i class="bi {{ a.icone }}" style="font-size:14px"></i><span style="font:800 .68rem 'Archivo';letter-spacing:.06em;text-transform:uppercase">{{ a.status }}</span></span>
+                              <span style="min-width:44px;text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums">{{ a.pesoFmt }}</span>
+                            </div>
+                          </sc-for>
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 18px;border-top:1.5px dashed rgba(20,24,26,.22);background:#f2efe8">
+                            <span style="font:800 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#4a5156">Total</span>
+                            <span style="font:800 .92rem 'Archivo';font-variant-numeric:tabular-nums">100,00 %</span>
+                          </div>
+                        </div>
+                        <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                          <button onClick="{{ toggleJust }}" style="display:flex;align-items:center;justify-content:space-between;width:100%;border:0;background:none;padding:16px 18px;font:700 .92rem 'Archivo';text-align:left;cursor:pointer">Justificativa da revisão de agosto<i class="bi {{ iconeJust }}" style="font-size:14px;color:#4a5156"></i></button>
+                        <sc-if value="{{ justAberta }}" hint-placeholder-val="{{ false }}">
+                          <div style="padding:0 18px 18px">
+                            <p style="margin:0;max-width:66ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">A entrada de MXRF11 substitui a posição em PETR4, encerrada após a mudança de política de distribuição. O peso em Tesouro IPCA+ 2035 subiu de 25% para 30% para sustentar a parcela indexada à inflação, e VALE3 caiu de 25% para 20% por concentração setorial. A carteira segue dentro da faixa de risco do perfil moderado.</p>
+                          </div>
+                        </sc-if>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:10px;padding:16px;background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:6px;max-width:680px">
+                          <div style="display:flex;align-items:center;gap:8px;font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#4a5156"><i class="bi bi-shield-check" style="font-size:16px"></i>Aviso legal</div>
+                          <p style="margin:0;font:400 .84rem/1.55 'Public Sans';color:#4a5156">Carteira recomendada com base no seu perfil declarado. Não constitui oferta ou garantia de rentabilidade. Rentabilidade passada não garante resultados futuros.</p>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:10px">
+                          <button onClick="{{ baixar }}" style="display:flex;align-items:center;gap:9px;background:#1f7a4d;color:#faf8f4;border:0;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer"><i class="bi bi-download" style="font-size:15px"></i>Baixar relatório do mês</button>
+                          <button onClick="{{ irMovimentacoes }}" style="display:flex;align-items:center;gap:9px;border:1px solid #14181a;background:none;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer">Ver movimentações<i class="bi bi-arrow-right" style="font-size:14px"></i></button>
+                        </div>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{ abaMov }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;flex-direction:column;gap:24px">
+                        <sc-for list="{{ gruposMov }}" as="g" hint-placeholder-count="4">
+                          <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                            <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                              <i class="bi {{ g.icone }}" style="font-size:16px;color:{{ g.cor }}"></i>
+                              <span style="font:700 .92rem 'Archivo'">{{ g.titulo }}</span>
+                              <span style="font:400 .78rem 'Public Sans';color:#666b70;font-variant-numeric:tabular-nums">{{ g.contagem }}</span>
+                            </div>
+                            <sc-for list="{{ g.itens }}" as="a" hint-placeholder-count="2">
+                              <div style="display:grid;grid-template-columns:{{ f.linha }};gap:10px 14px;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                                <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                                  <span style="flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px;font:700 .62rem 'Archivo';color:#4a5156">{{ a.ini }}</span>
+                                  <span style="display:flex;flex-direction:column;min-width:0">
+                                    <span style="font:600 .88rem 'Public Sans'">{{ a.nome }}</span>
+                                    <span style="font:400 .76rem 'Public Sans';color:#666b70">{{ a.classe }}</span>
+                                  </span>
+                                </div>
+                                <span style="display:flex;align-items:center;gap:6px;color:{{ a.cor }}"><i class="bi {{ a.icone }}" style="font-size:14px"></i><span style="font:800 .68rem 'Archivo';letter-spacing:.06em;text-transform:uppercase">{{ a.status }}</span></span>
+                                <span style="min-width:44px;text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums">{{ a.delta }}</span>
+                              </div>
+                            </sc-for>
+                            <sc-if value="{{ g.vazio }}" hint-placeholder-val="{{ false }}">
+                              <div style="display:flex;align-items:center;gap:10px;padding:18px;color:#666b70"><i class="bi bi-inbox" style="font-size:18px"></i><span style="font:400 .84rem 'Public Sans'">{{ g.textoVazio }}</span></div>
+                            </sc-if>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{ abaPerf }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;flex-direction:column;gap:24px">
+                        <div style="display:grid;grid-template-columns:{{ f.kpi }};gap:1px;background:rgba(20,24,26,.12);border:1px solid rgba(20,24,26,.12);border-radius:6px;overflow:hidden">
+                          <sc-for list="{{ kpisPerf }}" as="k" hint-placeholder-count="4">
+                            <div style="background:#faf8f4;padding:18px;display:flex;flex-direction:column;gap:5px">
+                              <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">{{ k.rotulo }}</span>
+                              <span style="font:800 1.9rem/1 'Archivo';letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:{{ k.cor }}">{{ k.valor }}</span>
+                              <span style="font:400 .78rem 'Public Sans';color:#666b70">{{ k.nota }}</span>
+                            </div>
+                          </sc-for>
+                        </div>
+                        <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:16px">
+                          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+                            <span style="font:700 .92rem 'Archivo'">Evolução acumulada</span>
+                            <div style="display:flex;gap:2px;padding:2px;border:1px solid rgba(20,24,26,.12);border-radius:3px">
+                              <sc-for list="{{ periodos }}" as="p" hint-placeholder-count="4">
+                                <button onClick="{{ p.go }}" style="border:0;background:{{ p.bg }};color:{{ p.cor }};font:700 .74rem 'Archivo';padding:5px 10px;border-radius:2px;cursor:pointer">{{ p.rotulo }}</button>
+                              </sc-for>
+                            </div>
+                          </div>
+                          <svg viewBox="0 0 720 240" preserveAspectRatio="none" style="width:100%;height:240px">
+                            <g stroke="rgba(20,24,26,.12)" stroke-width="1">
+                              <line x1="0" y1="8" x2="720" y2="8"></line>
+                              <line x1="0" y1="66" x2="720" y2="66"></line>
+                              <line x1="0" y1="124" x2="720" y2="124"></line>
+                              <line x1="0" y1="182" x2="720" y2="182"></line>
+                              <line x1="0" y1="232" x2="720" y2="232"></line>
+                            </g>
+                            <polyline points="{{ linhaIbov }}" fill="none" stroke="#666b70" stroke-width="1.5" stroke-dasharray="2 3"></polyline>
+                            <polyline points="{{ linhaCdi }}" fill="none" stroke="#666b70" stroke-width="1.5" stroke-dasharray="5 4"></polyline>
+                            <polyline points="{{ linhaCarteira }}" fill="none" stroke="#1f7a4d" stroke-width="2"></polyline>
+                            <circle cx="{{ ultimoX }}" cy="{{ ultimoY }}" r="3.5" fill="#1f7a4d"></circle>
+                          </svg>
+                          <div style="display:flex;justify-content:space-between;font:700 .62rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">
+                            <sc-for list="{{ eixoX }}" as="e" hint-placeholder-count="4"><span>{{ e.label }}</span></sc-for>
+                          </div>
+                          <div style="display:flex;flex-wrap:wrap;gap:18px;padding-top:12px;border-top:1px solid rgba(20,24,26,.12)">
+                            <span style="display:flex;align-items:center;gap:8px;font:400 .8rem 'Public Sans';color:#4a5156"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#1f7a4d" stroke-width="2"></line></svg>Carteira</span>
+                            <span style="display:flex;align-items:center;gap:8px;font:400 .8rem 'Public Sans';color:#4a5156"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#666b70" stroke-width="1.5" stroke-dasharray="5 4"></line></svg>CDI</span>
+                            <span style="display:flex;align-items:center;gap:8px;font:400 .8rem 'Public Sans';color:#4a5156"><svg width="26" height="8"><line x1="0" y1="4" x2="26" y2="4" stroke="#666b70" stroke-width="1.5" stroke-dasharray="2 3"></line></svg>Ibovespa</span>
+                          </div>
+                        </div>
+                        <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                          <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;padding:11px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Competência</span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right">Carteira</span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">CDI</span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Ibovespa</span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right">% do CDI</span>
+                          </div>
+                          <sc-for list="{{ tabelaPerf }}" as="r" hint-placeholder-count="6">
+                            <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;padding:11px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                              <span style="font:400 .86rem 'Public Sans';color:#14181a">{{ r.mes }}</span>
+                              <span style="text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums;color:{{ r.cor }}">{{ r.carteira }}</span>
+                              <span style="text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums;color:#4a5156;display:{{ f.hideCell }}">{{ r.cdi }}</span>
+                              <span style="text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums;color:#4a5156;display:{{ f.hideCell }}">{{ r.ibov }}</span>
+                              <span style="text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums;color:#4a5156">{{ r.pctCdi }}</span>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </div>
+                    </sc-if>
+                  </sc-if>
+
+                  <sc-if value="{{ eRelatorios }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Documentos</span>
+                      <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Relatórios mensais</h1>
+                      <p style="margin:0;max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">Acervo dos relatórios publicados no período em que você esteve vinculada à carteira. Cada arquivo traz composição, movimentações, rentabilidade e aviso legal.</p>
+                    </div>
+                    <sc-for list="{{ anosRelatorio }}" as="ano" hint-placeholder-count="2">
+                      <div style="display:flex;flex-direction:column;gap:10px">
+                        <div style="display:flex;align-items:center;gap:12px">
+                          <span style="font:800 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">{{ ano.ano }}</span>
+                          <span style="flex:1;height:1px;background:rgba(20,24,26,.12)"></span>
+                          <span style="font:400 .78rem 'Public Sans';color:#666b70;font-variant-numeric:tabular-nums">{{ ano.contagem }}</span>
+                        </div>
+                        <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                          <sc-for list="{{ ano.itens }}" as="r" hint-placeholder-count="3">
+                            <div style="display:grid;grid-template-columns:{{ f.rel }};gap:10px 14px;align-items:center;padding:13px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                              <span style="display:flex;align-items:center;gap:12px;min-width:0"><i class="bi bi-file-earmark-text" style="font-size:18px;color:#14181a"></i><span style="font:600 .88rem 'Public Sans'">{{ r.titulo }}</span></span>
+                              <span style="font:400 .78rem 'Public Sans';color:#666b70;font-variant-numeric:tabular-nums">{{ r.meta }}</span>
+                              <button onClick="{{ baixar }}" style="justify-self:end;display:flex;align-items:center;gap:8px;border:1px solid #14181a;background:none;padding:7px 13px;border-radius:3px;font:700 .8rem 'Archivo';cursor:pointer"><i class="bi bi-download" style="font-size:14px"></i>Baixar</button>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </div>
+                    </sc-for>
+                  </sc-if>
+
+                  <sc-if value="{{ eCatalogo }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Descobrir</span>
+                      <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Carteiras recomendadas</h1>
+                      <p style="margin:0;max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">As quatro carteiras ativas, uma por perfil. A sua é a moderada estratégica. Abrir a composição não altera a sua recomendação.</p>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:8px">
+                      <sc-for list="{{ filtrosPerfil }}" as="fl" hint-placeholder-count="5">
+                        <button onClick="{{ fl.go }}" style="border:1px solid {{ fl.borda }};background:{{ fl.bg }};color:{{ fl.cor }};padding:6px 12px;border-radius:3px;font:700 .74rem 'Archivo';letter-spacing:.04em;text-transform:uppercase;cursor:pointer">{{ fl.rotulo }}</button>
+                      </sc-for>
+                    </div>
+                    <div style="display:grid;grid-template-columns:{{ f.cards }};gap:1px;background:rgba(20,24,26,.12);border:1px solid rgba(20,24,26,.12);border-radius:6px;overflow:hidden">
+                      <sc-for list="{{ catalogo }}" as="c" hint-placeholder-count="4">
+                        <div style="background:#faf8f4;padding:20px;display:flex;flex-direction:column;gap:14px">
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                            <div style="display:flex;gap:3px">
+                              <sc-for list="{{ c.medidor }}" as="q" hint-placeholder-count="4"><span style="width:8px;height:8px;background:{{ q.bg }};border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span></sc-for>
+                            </div>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:{{ c.corPerfil }}">{{ c.perfil }}</span>
+                          </div>
+                          <div style="display:flex;flex-direction:column;gap:5px">
+                            <span style="font:700 1rem 'Archivo'">{{ c.nome }}</span>
+                            <span style="font:400 .84rem/1.5 'Public Sans';color:#4a5156">{{ c.descricao }}</span>
+                          </div>
+                          <div style="display:flex;height:8px;border-radius:3px;overflow:hidden">
+                            <sc-for list="{{ c.fita }}" as="s" hint-placeholder-count="3"><div style="width:{{ s.w }};background:{{ s.cor }}"></div></sc-for>
+                          </div>
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid rgba(20,24,26,.12)">
+                            <span style="font:400 .78rem 'Public Sans';color:#666b70;font-variant-numeric:tabular-nums">{{ c.meta }}</span>
+                            <button onClick="{{ c.abrir }}" style="display:flex;align-items:center;gap:8px;border:1px solid #14181a;background:none;padding:7px 13px;border-radius:3px;font:700 .8rem 'Archivo';cursor:pointer">Ver composição<i class="bi bi-arrow-right" style="font-size:13px"></i></button>
+                          </div>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ eConta }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Conta</span>
+                      <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Minha conta</h1>
+                    </div>
+                    <div style="display:grid;grid-template-columns:{{ f.dois }};gap:24px;align-items:start">
+                      <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                        <div style="padding:15px 18px;border-bottom:1px solid rgba(20,24,26,.12);font:700 .92rem 'Archivo'">Dados</div>
+                        <sc-for list="{{ dadosConta }}" as="d" hint-placeholder-count="4">
+                          <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                            <span style="font:700 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">{{ d.rotulo }}</span>
+                            <span style="font:400 .86rem 'Public Sans';color:#14181a;font-variant-numeric:tabular-nums">{{ d.valor }}</span>
+                          </div>
+                        </sc-for>
+                        <div style="padding:14px 18px;font:400 .8rem 'Public Sans';color:#666b70">Para alterar nome ou e-mail, escreva para suporte@aiinvest.com.br.</div>
+                      </div>
+                      <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                        <div style="padding:15px 18px;border-bottom:1px solid rgba(20,24,26,.12);font:700 .92rem 'Archivo'">Perfil de investidor</div>
+                        <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
+                          <div style="display:flex;align-items:center;gap:10px">
+                            <div style="display:flex;gap:3px">
+                              <span style="width:8px;height:8px;background:#1f7a4d;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                              <span style="width:8px;height:8px;background:#1f7a4d;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                              <span style="width:8px;height:8px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                              <span style="width:8px;height:8px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span>
+                            </div>
+                            <span style="font:800 .72rem 'Archivo';letter-spacing:.07em;text-transform:uppercase">Moderado</span>
+                          </div>
+                          <span style="font:400 .84rem 'Public Sans';color:#4a5156">Avaliação de 19/08/2026 · 42 pontos</span>
+                          <button onClick="{{ refazerAvaliacao }}" style="align-self:flex-start;border:1px solid #14181a;background:none;padding:9px 15px;border-radius:3px;font:700 .84rem 'Archivo';cursor:pointer">Refazer avaliação</button>
+                        </div>
+                        <div style="padding:11px 18px;border-top:1px solid rgba(20,24,26,.12);font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Histórico de avaliações</div>
+                        <sc-for list="{{ historicoConta }}" as="h" hint-placeholder-count="3">
+                          <div style="display:grid;grid-template-columns:{{ f.hist }};gap:8px 12px;padding:11px 18px;border-top:1px solid rgba(20,24,26,.12)">
+                            <span style="font:400 .84rem 'Public Sans';font-variant-numeric:tabular-nums">{{ h.data }}</span>
+                            <span style="font:700 .84rem 'Archivo';font-variant-numeric:tabular-nums;text-align:right">{{ h.pontos }}</span>
+                            <span style="font:800 .66rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:{{ h.cor }};text-align:right">{{ h.perfil }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ eAdminPainel }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Painel administrativo · fechamento de setembro</span>
+                      <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Fechamento de <em style="font-style:normal;color:#1f7a4d">setembro</em> em andamento</h1>
+                      <p style="margin:0;max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">Duas carteiras já foram rebalanceadas e nenhuma versão de setembro foi publicada. O checklist abaixo leva direto à aba que resolve cada pendência.</p>
+                    </div>
+                    <div style="display:grid;grid-template-columns:{{ f.kpi }};gap:1px;background:rgba(20,24,26,.12);border:1px solid rgba(20,24,26,.12);border-radius:6px;overflow:hidden">
+                      <sc-for list="{{ kpisAdmin }}" as="k" hint-placeholder-count="4">
+                        <div style="background:#faf8f4;padding:20px 18px;display:flex;flex-direction:column;gap:6px">
+                          <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">{{ k.rotulo }}</span>
+                          <span style="font:800 2.4rem/1 'Archivo';letter-spacing:-.02em;font-variant-numeric:tabular-nums">{{ k.valor }}</span>
+                          <span style="font:400 .78rem 'Public Sans';color:#666b70">{{ k.nota }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div style="display:grid;grid-template-columns:{{ f.dois }};gap:24px;align-items:start">
+                      <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                          <span style="font:700 .92rem 'Archivo'">Checklist de fechamento</span>
+                          <span style="font:400 .78rem 'Public Sans';color:#666b70">Competência 2026-09</span>
+                        </div>
+                        <sc-for list="{{ checklist }}" as="c" hint-placeholder-count="4">
+                          <button onClick="{{ c.go }}" style="display:grid;grid-template-columns:{{ f.linha }};gap:8px 14px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(20,24,26,.12);background:none;padding:14px 18px;cursor:pointer">
+                            <span style="display:flex;align-items:center;gap:12px;min-width:0">
+                              <i class="bi {{ c.icone }}" style="font-size:18px;color:{{ c.cor }}"></i>
+                              <span style="display:flex;flex-direction:column;min-width:0">
+                                <span style="font:600 .88rem 'Public Sans'">{{ c.titulo }}</span>
+                                <span style="font:400 .76rem 'Public Sans';color:#666b70">{{ c.destino }}</span>
+                              </span>
+                            </span>
+                            <span style="font:700 .8rem 'Archivo';font-variant-numeric:tabular-nums;color:#4a5156">{{ c.estado }}</span>
+                            <i class="bi bi-arrow-right" style="font-size:14px;color:#4a5156;justify-self:end"></i>
+                          </button>
+                        </sc-for>
+                      </div>
+                      <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                        <div style="padding:15px 18px;border-bottom:1px solid rgba(20,24,26,.12);font:700 .92rem 'Archivo'">Distribuição por perfil</div>
+                        <div style="padding:18px;display:flex;flex-direction:column;gap:14px">
+                          <sc-for list="{{ distribuicao }}" as="b" hint-placeholder-count="4">
+                            <div style="display:flex;flex-direction:column;gap:6px">
+                              <div style="display:flex;align-items:baseline;justify-content:space-between">
+                                <span style="font:400 .84rem 'Public Sans';color:#4a5156">{{ b.perfil }}</span>
+                                <span style="font:700 .84rem 'Archivo';font-variant-numeric:tabular-nums">{{ b.qtd }}</span>
+                              </div>
+                              <div style="height:10px;background:#f2efe8"><div style="height:100%;width:{{ b.w }};background:{{ b.cor }}"></div></div>
+                            </div>
+                          </sc-for>
+                          <span style="font:400 .78rem 'Public Sans';color:#666b70">240 investidores com avaliação concluída.</span>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ eAdminCarteiras }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Gestão</span>
+                        <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Carteiras</h1>
+                        <p style="margin:0;max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">Quatro carteiras ativas, uma por perfil. Abrir uma carteira dá acesso a composição, versões, rentabilidade e relatórios.</p>
+                      </div>
+                      <button onClick="{{ abrirNova }}" style="display:flex;align-items:center;gap:9px;background:#1f7a4d;color:#faf8f4;border:0;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer"><i class="bi bi-plus-lg" style="font-size:15px"></i>Nova carteira</button>
+                    </div>
+                    <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                      <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;padding:11px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Carteira</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;display:{{ f.hideCell }}">Perfil-alvo</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Ativos</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right">Investidores</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Ações</span>
+                      </div>
+                      <sc-for list="{{ carteirasAdmin }}" as="c" hint-placeholder-count="4">
+                        <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;align-items:center;padding:13px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                          <button onClick="{{ c.abrir }}" style="border:0;background:none;padding:0;text-align:left;font:600 .88rem 'Public Sans';color:#14181a;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(20,24,26,.22)">{{ c.nome }}</button>
+                          <span style="display:{{ f.hideFlex }};align-items:center;gap:8px">
+                            <span style="display:flex;gap:3px"><sc-for list="{{ c.medidor }}" as="q" hint-placeholder-count="4"><span style="width:8px;height:8px;background:{{ q.bg }};border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span></sc-for></span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.06em;color:#4a5156">{{ c.perfil }}</span>
+                          </span>
+                          <span style="text-align:right;font:700 .86rem 'Archivo';font-variant-numeric:tabular-nums;display:{{ f.hideCell }}">{{ c.ativos }}</span>
+                          <span style="text-align:right;font:700 .86rem 'Archivo';font-variant-numeric:tabular-nums">{{ c.investidores }}</span>
+                          <span style="display:{{ f.hideFlex }};gap:8px;justify-content:flex-end">
+                            <button onClick="{{ c.editar }}" style="border:1px solid rgba(20,24,26,.12);background:none;width:30px;height:30px;border-radius:3px;cursor:pointer"><i class="bi bi-pencil" style="font-size:13px"></i></button>
+                            <button onClick="{{ c.abrir }}" style="border:1px solid rgba(20,24,26,.12);background:none;width:30px;height:30px;border-radius:3px;cursor:pointer"><i class="bi bi-arrow-right" style="font-size:13px"></i></button>
+                          </span>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ eAdminCarteira }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <button onClick="{{ voltarCarteiras }}" style="align-self:flex-start;display:flex;align-items:center;gap:7px;border:0;background:none;padding:0;font:700 .74rem 'Archivo';letter-spacing:.04em;text-transform:uppercase;color:#666b70;cursor:pointer"><i class="bi bi-arrow-left" style="font-size:13px"></i>Carteiras</button>
+                      <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Carteira Moderada Estratégica</h1>
+                      <div style="display:flex;flex-wrap:wrap;gap:8px 22px;font:400 .84rem 'Public Sans';color:#4a5156;font-variant-numeric:tabular-nums">
+                        <span>Perfil-alvo: Moderado</span><span>110 investidores vinculados</span><span>Vigente: Agosto 2026</span><span>Em edição: Setembro 2026</span>
+                      </div>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid rgba(20,24,26,.12)">
+                      <sc-for list="{{ abasAdmin }}" as="t" hint-placeholder-count="4">
+                        <button onClick="{{ t.go }}" style="border:0;border-bottom:2px solid {{ t.borda }};background:none;padding:10px 14px;font-family:'Archivo';font-size:.86rem;font-weight:700;color:{{ t.cor }};cursor:pointer">{{ t.rotulo }}</button>
+                      </sc-for>
+                    </div>
+
+                    <sc-if value="{{ abaAComp }}" hint-placeholder-val="{{ true }}">
+                      <div style="display:flex;flex-direction:column;gap:20px">
+                        <sc-if value="{{ modoView }}" hint-placeholder-val="{{ true }}">
+                          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:6px">
+                            <span style="display:flex;align-items:center;gap:10px;font:400 .86rem 'Public Sans';color:#4a5156"><i class="bi bi-exclamation-triangle" style="font-size:16px;color:#b3540a"></i>A versão de setembro está em rascunho com 3 ativos e a soma dos pesos em 98,50 %.</span>
+                            <button onClick="{{ criarVersao }}" style="display:flex;align-items:center;gap:9px;background:#1f7a4d;color:#faf8f4;border:0;padding:10px 16px;border-radius:3px;font:700 .84rem 'Archivo';cursor:pointer"><i class="bi bi-pencil" style="font-size:14px"></i>Continuar rebalanceamento</button>
+                          </div>
+                          <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px">
+                              <span style="font:700 .92rem 'Archivo'">Versão vigente · Agosto 2026</span>
+                              <span style="display:flex;align-items:center;gap:7px"><span style="width:7px;height:7px;border-radius:50%;background:#1f7a4d;animation:pulseDot 2s infinite"></span><span style="font:700 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#1f7a4d">Publicada</span></span>
+                            </div>
+                            <div style="border-top:1.5px dashed rgba(20,24,26,.22);padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+                              <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Alocação por classe</span>
+                              <div style="display:flex;height:10px;border-radius:3px;overflow:hidden">
+                                <sc-for list="{{ fita }}" as="s" hint-placeholder-count="3"><div style="width:{{ s.w }};background:{{ s.cor }}"></div></sc-for>
+                              </div>
+                              <div style="display:flex;flex-wrap:wrap;gap:6px 14px">
+                                <sc-for list="{{ fita }}" as="s" hint-placeholder-count="3"><span style="font:400 .78rem 'Public Sans';color:#4a5156;font-variant-numeric:tabular-nums">{{ s.texto }}</span></sc-for>
+                              </div>
+                            </div>
+                            <sc-for list="{{ composicao }}" as="a" hint-placeholder-count="4">
+                              <div style="display:grid;grid-template-columns:{{ f.linha }};gap:10px 14px;align-items:center;padding:12px 18px;border-top:1px solid rgba(20,24,26,.12)">
+                                <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                                  <span style="flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px;font:700 .62rem 'Archivo';color:#4a5156">{{ a.ini }}</span>
+                                  <span style="display:flex;flex-direction:column;min-width:0"><span style="font:600 .88rem 'Public Sans'">{{ a.nome }}</span><span style="font:400 .76rem 'Public Sans';color:#666b70">{{ a.classe }}</span></span>
+                                </div>
+                                <span style="display:flex;align-items:center;gap:6px;color:{{ a.cor }}"><i class="bi {{ a.icone }}" style="font-size:14px"></i><span style="font:800 .68rem 'Archivo';letter-spacing:.06em;text-transform:uppercase">{{ a.status }}</span></span>
+                                <span style="min-width:44px;text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums">{{ a.pesoFmt }}</span>
+                              </div>
+                            </sc-for>
+                            <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-top:1.5px dashed rgba(20,24,26,.22);background:#f2efe8">
+                              <span style="font:800 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#4a5156">Total</span>
+                              <span style="font:800 .92rem 'Archivo';font-variant-numeric:tabular-nums">100,00 %</span>
+                            </div>
+                          </div>
+                        </sc-if>
+
+                        <sc-if value="{{ modoEditar }}" hint-placeholder-val="{{ false }}">
+                          <div style="display:flex;flex-direction:column;gap:18px">
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+                              <span style="display:flex;align-items:center;gap:10px;font:700 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70"><i class="bi bi-pencil" style="font-size:15px"></i>Modo de edição · rascunho de setembro 2026 · salvo automaticamente</span>
+                              <button onClick="{{ sairEdicao }}" style="border:0;background:none;padding:0;font:700 .8rem 'Archivo';color:#1f7a4d;cursor:pointer">Sair do modo de edição</button>
+                            </div>
+                            <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                              <div style="padding:16px 18px;display:flex;flex-direction:column;gap:9px">
+                                <div style="display:flex;align-items:baseline;justify-content:space-between">
+                                  <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Soma dos pesos</span>
+                                  <span style="font:800 1.15rem 'Archivo';font-variant-numeric:tabular-nums;color:{{ somaCor }}">{{ somaFmt }}</span>
+                                </div>
+                                <div style="height:10px;background:#f2efe8;border-radius:3px;overflow:hidden"><div style="height:100%;width:{{ somaW }};background:{{ somaCor }};transition:width .2s"></div></div>
+                              </div>
+                              <sc-if value="{{ somaFora }}" hint-placeholder-val="{{ true }}">
+                                <div style="display:flex;gap:11px;margin:0 18px 16px;padding:13px 15px;background:rgba(179,84,10,.12);border:1px solid #b3540a;border-radius:3px">
+                                  <i class="bi bi-exclamation-triangle" style="font-size:16px;color:#b3540a"></i>
+                                  <span style="font:400 .84rem/1.5 'Public Sans';color:#14181a">A soma dos pesos está em {{ somaFmt }}. {{ diffFmt }} para fechar em 100,00 %. Ajuste antes de salvar e revisar.</span>
+                                </div>
+                              </sc-if>
+                              <div style="display:grid;grid-template-columns:{{ f.linha }};gap:8px 14px;padding:11px 18px;border-top:1px solid rgba(20,24,26,.12);border-bottom:1px solid rgba(20,24,26,.12)">
+                                <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Ativo</span>
+                                <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;display:{{ f.hideCell }}">Movimentação</span>
+                                <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right">Peso</span>
+                              </div>
+                              <sc-for list="{{ editorItens }}" as="a" hint-placeholder-count="3">
+                                <div style="display:grid;grid-template-columns:{{ f.linha }};gap:10px 14px;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                                  <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                                    <span style="flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px;font:700 .62rem 'Archivo';color:#4a5156">{{ a.ini }}</span>
+                                    <span style="display:flex;flex-direction:column;min-width:0"><span style="font:600 .88rem 'Public Sans'">{{ a.nome }}</span><span style="font:400 .76rem 'Public Sans';color:#666b70">{{ a.classe }}</span></span>
+                                  </div>
+                                  <span style="display:{{ f.hideFlex }};align-items:center;gap:6px;color:{{ a.cor }}"><i class="bi {{ a.icone }}" style="font-size:14px"></i><span style="font:800 .68rem 'Archivo';letter-spacing:.06em;text-transform:uppercase">{{ a.status }}</span></span>
+                                  <span style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+                                    <button onClick="{{ a.menos }}" style="border:1px solid rgba(20,24,26,.22);background:#faf8f4;width:28px;height:28px;border-radius:3px;cursor:pointer;font:700 .9rem 'Archivo'">−</button>
+                                    <span style="min-width:64px;text-align:right;font:700 .9rem 'Archivo';font-variant-numeric:tabular-nums">{{ a.pesoFmt }}</span>
+                                    <button onClick="{{ a.mais }}" style="border:1px solid rgba(20,24,26,.22);background:#faf8f4;width:28px;height:28px;border-radius:3px;cursor:pointer;font:700 .9rem 'Archivo'">+</button>
+                                  </span>
+                                </div>
+                              </sc-for>
+                              <div style="display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                                <button onClick="{{ adicionarAtivo }}" style="display:flex;align-items:center;gap:8px;border:1px dashed rgba(20,24,26,.22);background:none;padding:9px 14px;border-radius:3px;font:700 .82rem 'Archivo';color:#4a5156;cursor:pointer"><i class="bi bi-plus-lg" style="font-size:13px"></i>Adicionar ativo</button>
+                                <span style="font:400 .78rem 'Public Sans';color:#666b70">BBDC4 e VALE3 saem nesta versão.</span>
+                              </div>
+                              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 18px;border-top:1.5px dashed rgba(20,24,26,.22)">
+                                <button onClick="{{ salvarRascunho }}" style="border:1px solid #14181a;background:none;padding:10px 16px;border-radius:3px;font:700 .84rem 'Archivo';cursor:pointer">Salvar rascunho</button>
+                                <button onClick="{{ irRevisao }}" style="display:flex;align-items:center;gap:9px;background:{{ btnSalvarBg }};color:#faf8f4;border:0;padding:10px 16px;border-radius:3px;font:700 .84rem 'Archivo';cursor:{{ btnSalvarCursor }}">Salvar e revisar<i class="bi bi-arrow-right" style="font-size:14px"></i></button>
+                                <span style="font:400 .78rem 'Public Sans';color:#666b70">Justificativa por ativo é obrigatória antes de publicar.</span>
+                              </div>
+                            </div>
+                          </div>
+                        </sc-if>
+
+                        <sc-if value="{{ modoRevisao }}" hint-placeholder-val="{{ false }}">
+                          <div style="display:flex;flex-direction:column;gap:18px">
+                            <div style="display:flex;align-items:center;gap:10px;font:700 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70"><i class="bi bi-clipboard-check" style="font-size:15px"></i>Revisão da versão de setembro 2026 · prévia exata do que o investidor verá</div>
+                            <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px">
+                                <span style="font:700 .92rem 'Archivo'">Carteira Moderada Estratégica</span>
+                                <span style="font:700 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Setembro 2026 · rascunho</span>
+                              </div>
+                              <div style="border-top:1.5px dashed rgba(20,24,26,.22)"></div>
+                              <sc-for list="{{ composicaoRascunho }}" as="a" hint-placeholder-count="3">
+                                <div style="display:grid;grid-template-columns:{{ f.linha }};gap:10px 14px;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                                  <div style="display:flex;align-items:center;gap:12px;min-width:0">
+                                    <span style="flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px;font:700 .62rem 'Archivo';color:#4a5156">{{ a.ini }}</span>
+                                    <span style="display:flex;flex-direction:column;min-width:0"><span style="font:600 .88rem 'Public Sans'">{{ a.nome }}</span><span style="font:400 .76rem 'Public Sans';color:#666b70">{{ a.classe }}</span></span>
+                                  </div>
+                                  <span style="display:flex;align-items:center;gap:6px;color:{{ a.cor }}"><i class="bi {{ a.icone }}" style="font-size:14px"></i><span style="font:800 .68rem 'Archivo';letter-spacing:.06em;text-transform:uppercase">{{ a.status }}</span></span>
+                                  <span style="min-width:44px;text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums">{{ a.pesoFmt }}</span>
+                                </div>
+                              </sc-for>
+                              <div style="display:flex;align-items:center;justify-content:space-between;padding:13px 18px;background:#f2efe8">
+                                <span style="font:800 .68rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#4a5156">Total</span>
+                                <span style="font:800 .92rem 'Archivo';font-variant-numeric:tabular-nums;color:{{ somaCor }}">{{ somaFmt }}</span>
+                              </div>
+                            </div>
+                            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px 16px;background:#faf8f4;border:1px solid rgba(20,24,26,.22);border-radius:6px">
+                              <button onClick="{{ voltarEditar }}" style="border:1px solid #14181a;background:none;padding:10px 16px;border-radius:3px;font:700 .84rem 'Archivo';cursor:pointer">Voltar e editar</button>
+                              <button onClick="{{ abrirModalPub }}" style="display:flex;align-items:center;gap:9px;background:#1f7a4d;color:#faf8f4;border:0;padding:10px 16px;border-radius:3px;font:700 .84rem 'Archivo';cursor:pointer"><i class="bi bi-send-check" style="font-size:15px"></i>Publicar versão</button>
+                              <span style="font:400 .78rem 'Public Sans';color:#666b70">Publicar torna a versão imutável e visível para 110 investidores.</span>
+                            </div>
+                          </div>
+                        </sc-if>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{ abaAVers }}" hint-placeholder-val="{{ false }}">
+                      <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                        <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;padding:11px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                          <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Competência</span>
+                          <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Status</span>
+                          <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Ativos</span>
+                          <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Publicada em</span>
+                          <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Ação</span>
+                        </div>
+                        <sc-for list="{{ versoes }}" as="v" hint-placeholder-count="4">
+                          <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;align-items:center;padding:13px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                            <span style="font:600 .88rem 'Public Sans';font-variant-numeric:tabular-nums">{{ v.comp }}</span>
+                            <span style="display:flex;align-items:center;gap:8px"><span style="width:7px;height:7px;border-radius:50%;background:{{ v.ponto }}"></span><span style="font:800 .66rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:{{ v.cor }}">{{ v.status }}</span></span>
+                            <span style="text-align:right;font:700 .86rem 'Archivo';font-variant-numeric:tabular-nums;display:{{ f.hideCell }}">{{ v.ativos }}</span>
+                            <span style="text-align:right;font:400 .84rem 'Public Sans';color:#4a5156;font-variant-numeric:tabular-nums;display:{{ f.hideCell }}">{{ v.publicada }}</span>
+                            <button onClick="{{ v.go }}" style="justify-self:end;border:1px solid #14181a;background:none;padding:7px 13px;border-radius:3px;font:700 .8rem 'Archivo';cursor:pointer;display:{{ f.hideCell }}">{{ v.acao }}</button>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{ abaARent }}" hint-placeholder-val="{{ false }}">
+                      <div style="display:flex;flex-direction:column;gap:18px">
+                        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+                          <span style="font:700 1.15rem 'Archivo'">Histórico mensal</span>
+                          <button onClick="{{ abrirRent }}" style="display:flex;align-items:center;gap:9px;background:#1f7a4d;color:#faf8f4;border:0;padding:10px 16px;border-radius:3px;font:700 .84rem 'Archivo';cursor:pointer"><i class="bi bi-plus-lg" style="font-size:14px"></i>Lançar rentabilidade</button>
+                        </div>
+                        <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                          <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;padding:11px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Competência</span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right">Carteira</span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">CDI</span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Ibovespa</span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right">% do CDI</span>
+                          </div>
+                          <sc-for list="{{ rentabilidade }}" as="r" hint-placeholder-count="4">
+                            <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;padding:12px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                              <span style="font:400 .86rem 'Public Sans';font-variant-numeric:tabular-nums">{{ r.comp }}</span>
+                              <span style="text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums;color:{{ r.cor }}">{{ r.c }}</span>
+                              <span style="text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums;color:#4a5156;display:{{ f.hideCell }}">{{ r.cdi }}</span>
+                              <span style="text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums;color:#4a5156;display:{{ f.hideCell }}">{{ r.ib }}</span>
+                              <span style="text-align:right;font:700 .88rem 'Archivo';font-variant-numeric:tabular-nums;color:#4a5156">{{ r.pctCdi }}</span>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </div>
+                    </sc-if>
+
+                    <sc-if value="{{ abaARel }}" hint-placeholder-val="{{ false }}">
+                      <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                        <div style="display:flex;align-items:center;justify-content:space-between;padding:15px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                          <span style="font:700 .92rem 'Archivo'">Relatórios por competência</span>
+                          <i class="bi bi-file-earmark-text" style="font-size:16px;color:#4a5156"></i>
+                        </div>
+                        <div style="display:grid;grid-template-columns:{{ f.rel }};gap:10px 14px;align-items:center;padding:13px 18px;border-bottom:1px solid rgba(20,24,26,.12);background:#f2efe8">
+                          <span style="font:600 .88rem 'Public Sans';font-variant-numeric:tabular-nums">Setembro 2026</span>
+                          <span style="font:400 .8rem 'Public Sans';color:#666b70">{{ linhaSetembro.estado }}</span>
+                          <sc-if value="{{ setVazio }}" hint-placeholder-val="{{ true }}">
+                            <button onClick="{{ gerarSet }}" style="justify-self:end;display:flex;align-items:center;gap:8px;background:#1f7a4d;color:#faf8f4;border:0;padding:8px 14px;border-radius:3px;font:700 .8rem 'Archivo';cursor:pointer"><i class="bi bi-file-earmark-arrow-down" style="font-size:14px"></i>Gerar relatório</button>
+                          </sc-if>
+                          <sc-if value="{{ setGerando }}" hint-placeholder-val="{{ false }}">
+                            <span style="justify-self:end;display:flex;align-items:center;gap:9px;font:700 .8rem 'Archivo';color:#4a5156"><span style="width:60px;height:6px;background:#f2efe8;border-radius:3px;overflow:hidden;display:block"><span style="display:block;height:100%;width:60%;background:#1f7a4d"></span></span>Gerando…</span>
+                          </sc-if>
+                          <sc-if value="{{ setPronto }}" hint-placeholder-val="{{ false }}">
+                            <button onClick="{{ baixar }}" style="justify-self:end;display:flex;align-items:center;gap:8px;border:1px solid #14181a;background:none;padding:8px 14px;border-radius:3px;font:700 .8rem 'Archivo';cursor:pointer"><i class="bi bi-download" style="font-size:13px"></i>Baixar</button>
+                          </sc-if>
+                        </div>
+                        <sc-for list="{{ relatoriosAdmin }}" as="r" hint-placeholder-count="3">
+                          <div style="display:grid;grid-template-columns:{{ f.rel }};gap:10px 14px;align-items:center;padding:13px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                            <span style="font:600 .88rem 'Public Sans';font-variant-numeric:tabular-nums">{{ r.comp }}</span>
+                            <span style="display:flex;align-items:center;gap:8px;font:400 .8rem 'Public Sans';color:#666b70"><span style="font:800 .66rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:{{ r.cor }}">{{ r.status }}</span>{{ r.meta }}</span>
+                            <button onClick="{{ r.go }}" style="justify-self:end;display:flex;align-items:center;gap:8px;border:1px solid #14181a;background:none;padding:8px 14px;border-radius:3px;font:700 .8rem 'Archivo';cursor:pointer"><i class="bi bi-download" style="font-size:13px"></i>{{ r.acao }}</button>
+                          </div>
+                        </sc-for>
+                      </div>
+                    </sc-if>
+                  </sc-if>
+
+                  <sc-if value="{{ eAdminAtivos }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px">
+                      <div style="display:flex;flex-direction:column;gap:8px">
+                        <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Gestão</span>
+                        <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Ativos</h1>
+                        <p style="margin:0;max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">Cadastro de ativos e contexto da classe selecionada. Inativar um ativo preserva o histórico nas carteiras já publicadas.</p>
+                      </div>
+                      <button onClick="{{ abrirNova }}" style="display:flex;align-items:center;gap:9px;background:#1f7a4d;color:#faf8f4;border:0;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer"><i class="bi bi-plus-lg" style="font-size:15px"></i>Novo ativo</button>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px">
+                      <span style="display:flex;align-items:center;gap:7px;font:700 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70"><i class="bi bi-funnel" style="font-size:14px"></i>Classe</span>
+                      <sc-for list="{{ classesAtivos }}" as="c" hint-placeholder-count="4">
+                        <button onClick="{{ c.go }}" style="border:1px solid {{ c.borda }};background:{{ c.bg }};color:{{ c.cor }};padding:6px 12px;border-radius:3px;font:700 .74rem 'Archivo';cursor:pointer">{{ c.rotulo }}</button>
+                      </sc-for>
+                    </div>
+                    <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                      <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;padding:11px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Ativo</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;display:{{ f.hideCell }}">Classe</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Em carteiras</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right">Status</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Ações</span>
+                      </div>
+                      <sc-for list="{{ ativos }}" as="a" hint-placeholder-count="5">
+                        <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                          <span style="display:flex;align-items:center;gap:12px;min-width:0">
+                            <span style="flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px;font:700 .62rem 'Archivo';color:#4a5156">{{ a.ini }}</span>
+                            <span style="display:flex;flex-direction:column;min-width:0"><span style="font:600 .88rem 'Public Sans'">{{ a.ticker }}</span><span style="font:400 .76rem 'Public Sans';color:#666b70">{{ a.nome }}</span></span>
+                          </span>
+                          <span style="font:400 .84rem 'Public Sans';color:#4a5156;display:{{ f.hideCell }}">{{ a.classe }}</span>
+                          <span style="text-align:right;font:700 .86rem 'Archivo';font-variant-numeric:tabular-nums;display:{{ f.hideCell }}">{{ a.carteiras }}</span>
+                          <span style="text-align:right;font:800 .66rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:{{ a.cor }}">{{ a.status }}</span>
+                          <span style="display:{{ f.hideFlex }};gap:8px;justify-content:flex-end">
+                            <button onClick="{{ abrirNova }}" style="border:1px solid rgba(20,24,26,.12);background:none;width:30px;height:30px;border-radius:3px;cursor:pointer"><i class="bi bi-pencil" style="font-size:13px"></i></button>
+                            <button onClick="{{ inativar }}" style="border:1px solid rgba(20,24,26,.12);background:none;width:30px;height:30px;border-radius:3px;cursor:pointer"><i class="bi bi-slash-circle" style="font-size:13px"></i></button>
+                          </span>
+                        </div>
+                      </sc-for>
+                    </div>
+                    <div style="background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:6px;padding:18px;display:flex;flex-direction:column;gap:8px;max-width:680px">
+                      <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Classe selecionada</span>
+                      <span style="font:700 1rem 'Archivo'">{{ classeResumo.nome }}</span>
+                      <p style="margin:0;font:400 .86rem/1.55 'Public Sans';color:#4a5156">{{ classeResumo.desc }}</p>
+                      <div style="display:flex;flex-wrap:wrap;gap:6px 20px;font:400 .8rem 'Public Sans';color:#666b70;font-variant-numeric:tabular-nums">
+                        <span>{{ classeResumo.total }}</span><span>{{ classeResumo.media }}</span>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ eAdminUsuarios }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Gestão</span>
+                      <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Usuários</h1>
+                      <p style="margin:0;max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">240 investidores e 3 analistas. Clique em um nome para ver dados, perfil e histórico de avaliações.</p>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:10px;height:42px;padding:0 13px;background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:3px;max-width:420px">
+                      <i class="bi bi-search" style="font-size:15px;color:#666b70"></i>
+                      <span style="font:400 .88rem 'Public Sans';color:#666b70">Buscar por nome ou e-mail</span>
+                    </div>
+                    <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                      <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;padding:11px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Usuário</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;display:{{ f.hideCell }}">Perfil</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Papel</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right">Status</span>
+                        <span style="font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70;text-align:right;display:{{ f.hideCell }}">Desde</span>
+                      </div>
+                      <sc-for list="{{ usuarios }}" as="u" hint-placeholder-count="5">
+                        <div style="display:grid;grid-template-columns:{{ f.perf }};gap:8px 14px;align-items:center;padding:12px 18px;border-bottom:1px solid rgba(20,24,26,.12)">
+                          <button onClick="{{ u.abrir }}" style="border:0;background:none;padding:0;text-align:left;min-width:0;cursor:pointer">
+                            <span style="display:flex;flex-direction:column;min-width:0"><span style="font:600 .88rem 'Public Sans';color:#14181a;text-decoration:underline;text-decoration-color:rgba(20,24,26,.22)">{{ u.nome }}</span><span style="font:400 .76rem 'Public Sans';color:#666b70">{{ u.email }}</span></span>
+                          </button>
+                          <span style="display:{{ f.hideFlex }};align-items:center;gap:8px">
+                            <span style="display:flex;gap:3px"><sc-for list="{{ u.medidor }}" as="q" hint-placeholder-count="4"><span style="width:8px;height:8px;background:{{ q.bg }};border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span></sc-for></span>
+                            <span style="font:800 .64rem 'Archivo';letter-spacing:.06em;color:#4a5156">{{ u.perfil }}</span>
+                          </span>
+                          <span style="text-align:right;font:400 .84rem 'Public Sans';color:#4a5156;display:{{ f.hideCell }}">{{ u.papel }}</span>
+                          <span style="text-align:right;font:800 .66rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:{{ u.cor }}">{{ u.status }}</span>
+                          <span style="text-align:right;font:400 .84rem 'Public Sans';color:#666b70;font-variant-numeric:tabular-nums;display:{{ f.hideCell }}">{{ u.desde }}</span>
+                        </div>
+                      </sc-for>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ eAdminConfig }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;flex-direction:column;gap:8px">
+                      <span style="font:700 .64rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Sistema</span>
+                      <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">Parâmetros de suitability</h1>
+                      <p style="margin:0;max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">As quatro faixas de pontuação precisam cobrir 0 a 100 sem lacuna nem sobreposição. A alteração vale apenas para avaliações futuras.</p>
+                    </div>
+                    <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;padding:18px;display:flex;flex-direction:column;gap:16px">
+                      <div style="display:flex;height:14px;border-radius:3px;overflow:hidden">
+                        <sc-for list="{{ faixas }}" as="fx" hint-placeholder-count="4"><div style="width:{{ fx.w }};background:{{ fx.cor }}"></div></sc-for>
+                      </div>
+                      <div style="display:grid;grid-template-columns:{{ f.kpi }};gap:1px;background:rgba(20,24,26,.12);border:1px solid rgba(20,24,26,.12);border-radius:6px;overflow:hidden">
+                        <sc-for list="{{ faixas }}" as="fx" hint-placeholder-count="4">
+                          <div style="background:#faf8f4;padding:16px;display:flex;flex-direction:column;gap:7px">
+                            <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">{{ fx.nome }}</span>
+                            <span style="font:800 1.15rem 'Archivo';font-variant-numeric:tabular-nums">{{ fx.faixa }}</span>
+                          </div>
+                        </sc-for>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:10px;padding:13px 15px;background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:3px">
+                        <i class="bi bi-check-circle" style="font-size:16px;color:#1f7a4d"></i>
+                        <span style="font:400 .84rem 'Public Sans';color:#4a5156">As faixas cobrem 0 a 100 sem lacuna nem sobreposição.</span>
+                      </div>
+                      <button onClick="{{ salvarConfig }}" style="align-self:flex-start;background:#1f7a4d;color:#faf8f4;border:0;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer">Salvar parâmetros</button>
+                    </div>
+                  </sc-if>
+
+                </div>
+              </div>
+            </div>
+
+            <sc-if value="{{ f.navAberta }}" hint-placeholder-val="{{ false }}">
+              <div onClick="{{ fecharNav }}" style="position:absolute;inset:0;z-index:30;background:rgba(20,24,26,.35)"></div>
+            </sc-if>
+            <sc-if value="{{ f.navAberta }}" hint-placeholder-val="{{ false }}">
+              <div style="position:absolute;left:0;top:0;bottom:0;z-index:31;width:min(82%,300px);background:#f2efe8;border-right:1px solid rgba(20,24,26,.22);display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(20,24,26,.05),0 16px 36px -16px rgba(20,24,26,.22)">
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:18px">
+                  <span style="display:flex;align-items:center;gap:9px"><span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:#14181a;color:#faf8f4;border-radius:3px;font:800 .72rem 'Archivo'">AI</span><span style="font:800 .92rem 'Archivo'">AI Invest</span></span>
+                  <button onClick="{{ fecharNav }}" style="border:0;background:none;cursor:pointer;padding:4px"><i class="bi bi-x-lg" style="font-size:16px"></i></button>
+                </div>
+                <div style="flex:1;display:flex;flex-direction:column;padding:0 12px;overflow:auto">
+                  <sc-for list="{{ nav }}" as="g" hint-placeholder-count="3">
+                    <div style="display:flex;flex-direction:column;gap:2px;padding:8px 0">
+                      <span style="padding:0 14px 6px;font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">{{ g.grupo }}</span>
+                      <sc-for list="{{ g.itens }}" as="it" hint-placeholder-count="2">
+                        <button onClick="{{ it.goFecha }}" style="position:relative;display:flex;align-items:center;gap:11px;width:100%;text-align:left;border:0;background:{{ it.bg }};color:{{ it.fg }};font-family:'Public Sans';font-size:.92rem;font-weight:{{ it.peso }};padding:12px 14px;border-radius:3px;cursor:pointer">
+                          <span style="position:absolute;left:0;top:6px;bottom:6px;width:2px;background:{{ it.barra }}"></span>
+                          <i class="bi {{ it.icone }}" style="font-size:18px"></i>{{ it.rotulo }}
+                        </button>
+                      </sc-for>
+                    </div>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+          </sc-if>
+
+          <sc-if value="{{ drawerCarteiraAberto }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ fecharDrawerCarteira }}" style="position:absolute;inset:0;z-index:32;background:rgba(20,24,26,.35)"></div>
+          </sc-if>
+          <sc-if value="{{ drawerCarteiraAberto }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:0;top:0;bottom:0;z-index:33;width:{{ larguraDrawer }};background:#faf8f4;border-left:1px solid rgba(20,24,26,.22);display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(20,24,26,.05),0 16px 36px -16px rgba(20,24,26,.22)">
+              <div style="flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px;border-bottom:1px solid rgba(20,24,26,.12)">
+                <div style="display:flex;flex-direction:column;gap:4px">
+                  <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Composição de {{ mesLabel }}</span>
+                  <span style="font:800 1.15rem 'Archivo'">{{ drawerNome }}</span>
+                </div>
+                <button onClick="{{ fecharDrawerCarteira }}" style="flex:none;border:1px solid rgba(20,24,26,.12);background:none;width:34px;height:34px;border-radius:3px;cursor:pointer"><i class="bi bi-x-lg" style="font-size:14px"></i></button>
+              </div>
+              <div style="flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:18px">
+                <sc-if value="{{ drawerNaoRecomendada }}" hint-placeholder-val="{{ false }}">
+                  <div style="display:flex;gap:11px;padding:14px;background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:6px">
+                    <i class="bi bi-exclamation-triangle" style="font-size:16px;color:#b3540a"></i>
+                    <span style="font:400 .84rem/1.5 'Public Sans';color:#4a5156">Esta não é a carteira recomendada para o seu perfil. A recomendação atual é a Carteira Moderada Estratégica.</span>
+                  </div>
+                </sc-if>
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Alocação por classe</span>
+                  <div style="display:flex;height:10px;border-radius:3px;overflow:hidden">
+                    <sc-for list="{{ drawerFita }}" as="s" hint-placeholder-count="3"><div style="width:{{ s.w }};background:{{ s.cor }}"></div></sc-for>
+                  </div>
+                  <div style="display:flex;flex-wrap:wrap;gap:6px 14px">
+                    <sc-for list="{{ drawerFita }}" as="s" hint-placeholder-count="3"><span style="font:400 .78rem 'Public Sans';color:#4a5156;font-variant-numeric:tabular-nums">{{ s.texto }}</span></sc-for>
+                  </div>
+                </div>
+                <div style="border:1px solid rgba(20,24,26,.12);border-radius:6px;overflow:hidden">
+                  <div style="padding:11px 14px;border-bottom:1px solid rgba(20,24,26,.12);font:800 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Composição · {{ drawerQtd }} ativos</div>
+                  <sc-for list="{{ drawerItens }}" as="a" hint-placeholder-count="4">
+                    <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid rgba(20,24,26,.12)">
+                      <span style="flex:none;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px;font:700 .62rem 'Archivo';color:#4a5156">{{ a.ini }}</span>
+                      <span style="flex:1;display:flex;flex-direction:column;min-width:0">
+                        <span style="font:600 .86rem 'Public Sans'">{{ a.nome }}</span>
+                        <span style="font:400 .74rem 'Public Sans';color:#666b70">{{ a.classe }}</span>
+                      </span>
+                      <span style="min-width:44px;text-align:right;font:700 .86rem 'Archivo';font-variant-numeric:tabular-nums">{{ a.pesoFmt }}</span>
+                    </div>
+                  </sc-for>
+                </div>
+                <p style="margin:0;max-width:66ch;font:400 .88rem/1.6 'Public Sans';color:#4a5156">{{ drawerTexto }}</p>
+                <div style="display:flex;flex-direction:column;gap:9px;padding:14px;background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:6px">
+                  <div style="display:flex;align-items:center;gap:8px;font:800 .62rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#4a5156"><i class="bi bi-shield-check" style="font-size:15px"></i>Aviso legal</div>
+                  <p style="margin:0;font:400 .84rem/1.55 'Public Sans';color:#4a5156">Carteira recomendada com base no perfil declarado. Não constitui oferta ou garantia de rentabilidade. Rentabilidade passada não garante resultados futuros.</p>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ drawerUserAberto }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ fecharDrawerUser }}" style="position:absolute;inset:0;z-index:32;background:rgba(20,24,26,.35)"></div>
+          </sc-if>
+          <sc-if value="{{ drawerUserAberto }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:0;top:0;bottom:0;z-index:33;width:min(92%,460px);background:#faf8f4;border-left:1px solid rgba(20,24,26,.22);display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(20,24,26,.05),0 16px 36px -16px rgba(20,24,26,.22)">
+              <div style="flex:none;display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:20px;border-bottom:1px solid rgba(20,24,26,.12)">
+                <div style="display:flex;flex-direction:column;gap:3px">
+                  <span style="font:800 1.15rem 'Archivo'">{{ userNome }}</span>
+                  <span style="font:400 .82rem 'Public Sans';color:#666b70">{{ userEmail }}</span>
+                </div>
+                <button onClick="{{ fecharDrawerUser }}" style="flex:none;border:1px solid rgba(20,24,26,.12);background:none;width:34px;height:34px;border-radius:3px;cursor:pointer"><i class="bi bi-x-lg" style="font-size:14px"></i></button>
+              </div>
+              <div style="flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:20px">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:rgba(20,24,26,.12);border:1px solid rgba(20,24,26,.12);border-radius:6px;overflow:hidden">
+                  <div style="background:#faf8f4;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font:700 .6rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Papel</span><span style="font:600 .88rem 'Public Sans'">{{ userPapel }}</span></div>
+                  <div style="background:#faf8f4;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font:700 .6rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Status</span><span style="font:600 .88rem 'Public Sans'">{{ userStatus }}</span></div>
+                  <div style="background:#faf8f4;padding:14px;display:flex;flex-direction:column;gap:4px"><span style="font:700 .6rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Cadastro</span><span style="font:600 .88rem 'Public Sans';font-variant-numeric:tabular-nums">{{ userDesde }}</span></div>
+                  <div style="background:#faf8f4;padding:14px;display:flex;flex-direction:column;gap:6px">
+                    <span style="font:700 .6rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Perfil</span>
+                    <span style="display:flex;align-items:center;gap:8px">
+                      <span style="display:flex;gap:3px"><sc-for list="{{ userMedidor }}" as="q" hint-placeholder-count="4"><span style="width:8px;height:8px;background:{{ q.bg }};border:1.5px solid rgba(20,24,26,.22);border-radius:3px"></span></sc-for></span>
+                      <span style="font:800 .64rem 'Archivo';letter-spacing:.06em">{{ userPerfil }}</span>
+                    </span>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px">
+                  <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Histórico de suitability</span>
+                  <sc-for list="{{ timelineUser }}" as="t" hint-placeholder-count="3">
+                    <div style="display:flex;gap:12px">
+                      <span style="flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:5px"><span style="width:7px;height:7px;border-radius:50%;background:#1f7a4d"></span><span style="width:1px;flex:1;background:rgba(20,24,26,.12)"></span></span>
+                      <div style="display:flex;flex-direction:column;gap:2px;padding-bottom:14px">
+                        <span style="font:700 .78rem 'Archivo';font-variant-numeric:tabular-nums">{{ t.data }}</span>
+                        <span style="font:400 .84rem 'Public Sans';color:#4a5156">{{ t.texto }}</span>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;padding-top:14px;border-top:1.5px dashed rgba(20,24,26,.22)">
+                  <button onClick="{{ abrirNova }}" style="border:1px solid #14181a;background:none;padding:10px 15px;border-radius:3px;font:700 .84rem 'Archivo';cursor:pointer">Editar papel e status</button>
+                  <button onClick="{{ inativar }}" style="display:flex;align-items:center;gap:8px;border:1px solid #b3540a;background:none;color:#b3540a;padding:10px 15px;border-radius:3px;font:700 .84rem 'Archivo';cursor:pointer"><i class="bi bi-slash-circle" style="font-size:14px"></i>Inativar usuário</button>
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ drawerNovaAberto }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ fecharNova }}" style="position:absolute;inset:0;z-index:34;background:rgba(20,24,26,.35)"></div>
+          </sc-if>
+          <sc-if value="{{ drawerNovaAberto }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:0;top:0;bottom:0;z-index:35;width:min(92%,420px);background:#faf8f4;border-left:1px solid rgba(20,24,26,.22);display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(20,24,26,.05),0 16px 36px -16px rgba(20,24,26,.22)">
+              <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px;border-bottom:1px solid rgba(20,24,26,.12)">
+                <span style="font:800 1.15rem 'Archivo'">Nova carteira</span>
+                <button onClick="{{ fecharNova }}" style="border:1px solid rgba(20,24,26,.12);background:none;width:34px;height:34px;border-radius:3px;cursor:pointer"><i class="bi bi-x-lg" style="font-size:14px"></i></button>
+              </div>
+              <div style="flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:18px">
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <span style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70">Nome da carteira</span>
+                  <div style="height:42px;display:flex;align-items:center;padding:0 12px;background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:3px;font:400 .9rem 'Public Sans';color:#14181a">Carteira Moderada Estratégica II</div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <span style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70">Perfil-alvo</span>
+                  <div style="height:42px;display:flex;align-items:center;justify-content:space-between;padding:0 12px;background:#faf8f4;border:1px solid #1f7a4d;border-radius:3px;font:400 .9rem 'Public Sans'">Moderado<i class="bi bi-chevron-down" style="font-size:12px;color:#666b70"></i></div>
+                  <span style="font:400 .78rem 'Public Sans';color:#666b70">Cada perfil pode ter mais de uma carteira, mas só uma ativa por vez.</span>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:7px">
+                  <span style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70">Descrição</span>
+                  <div style="min-height:84px;padding:11px 12px;background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:3px;font:400 .88rem/1.55 'Public Sans';color:#4a5156">Núcleo em renda fixa indexada com parcela em renda variável doméstica.</div>
+                </div>
+              </div>
+              <div style="flex:none;display:flex;gap:10px;padding:18px 20px;border-top:1.5px dashed rgba(20,24,26,.22)">
+                <button onClick="{{ salvarNova }}" style="background:#1f7a4d;color:#faf8f4;border:0;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer">Salvar carteira</button>
+                <button onClick="{{ fecharNova }}" style="border:1px solid #14181a;background:none;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer">Cancelar</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ drawerRentAberto }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ fecharRent }}" style="position:absolute;inset:0;z-index:34;background:rgba(20,24,26,.35)"></div>
+          </sc-if>
+          <sc-if value="{{ drawerRentAberto }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:0;top:0;bottom:0;z-index:35;width:min(92%,480px);background:#faf8f4;border-left:1px solid rgba(20,24,26,.22);display:flex;flex-direction:column;box-shadow:0 1px 2px rgba(20,24,26,.05),0 16px 36px -16px rgba(20,24,26,.22)">
+              <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:20px;border-bottom:1px solid rgba(20,24,26,.12)">
+                <span style="font:800 1.15rem 'Archivo'">Lançar rentabilidade</span>
+                <button onClick="{{ fecharRent }}" style="border:1px solid rgba(20,24,26,.12);background:none;width:34px;height:34px;border-radius:3px;cursor:pointer"><i class="bi bi-x-lg" style="font-size:14px"></i></button>
+              </div>
+              <div style="flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:16px">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+                  <div style="display:flex;flex-direction:column;gap:7px"><span style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70">Competência</span><div style="height:42px;display:flex;align-items:center;padding:0 12px;border:1px solid rgba(20,24,26,.12);border-radius:3px;font:400 .9rem 'Public Sans';font-variant-numeric:tabular-nums">2026-09</div></div>
+                  <div style="display:flex;flex-direction:column;gap:7px"><span style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70">Carteira (%)</span><div style="height:42px;display:flex;align-items:center;padding:0 12px;border:1px solid #1f7a4d;border-radius:3px;font:700 .9rem 'Archivo';font-variant-numeric:tabular-nums">1,72</div></div>
+                  <div style="display:flex;flex-direction:column;gap:7px"><span style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70">CDI (%)</span><div style="height:42px;display:flex;align-items:center;padding:0 12px;border:1px solid rgba(20,24,26,.12);border-radius:3px;font:700 .9rem 'Archivo';font-variant-numeric:tabular-nums">0,84</div></div>
+                  <div style="display:flex;flex-direction:column;gap:7px"><span style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70">Ibovespa (%)</span><div style="height:42px;display:flex;align-items:center;padding:0 12px;border:1px solid rgba(20,24,26,.12);border-radius:3px;font:700 .9rem 'Archivo';font-variant-numeric:tabular-nums">1,10</div></div>
+                </div>
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:6px">
+                  <span style="font:700 .64rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Prévia · % do CDI</span>
+                  <span style="font:800 1.15rem 'Archivo';font-variant-numeric:tabular-nums;color:#1f7a4d">204,8 %</span>
+                </div>
+              </div>
+              <div style="flex:none;display:flex;gap:10px;padding:18px 20px;border-top:1.5px dashed rgba(20,24,26,.22)">
+                <button onClick="{{ salvarRent }}" style="background:#1f7a4d;color:#faf8f4;border:0;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer">Lançar rentabilidade</button>
+                <button onClick="{{ fecharRent }}" style="border:1px solid #14181a;background:none;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer">Cancelar</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ modalPubAberto }}" hint-placeholder-val="{{ false }}">
+            <div onClick="{{ fecharModalPub }}" style="position:absolute;inset:0;z-index:36;background:rgba(20,24,26,.35);display:flex;align-items:center;justify-content:center;padding:24px"></div>
+          </sc-if>
+          <sc-if value="{{ modalPubAberto }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:37;width:min(92%,460px);background:#faf8f4;border:1px solid rgba(20,24,26,.22);border-radius:8px;box-shadow:0 1px 2px rgba(20,24,26,.05),0 16px 36px -16px rgba(20,24,26,.22);overflow:hidden">
+              <div style="padding:20px;display:flex;flex-direction:column;gap:12px">
+                <h3 style="font:700 1.15rem/1.2 'Archivo'">Publicar a versão de setembro 2026?</h3>
+                <p style="margin:0;font:400 .88rem/1.6 'Public Sans';color:#4a5156">A versão passa a ser visível para <strong style="font-weight:600;color:#14181a">110 investidores</strong> vinculados a esta carteira e não pode mais ser editada. A versão de agosto vira histórico.</p>
+                <div style="display:flex;gap:10px;padding:12px 14px;background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:3px">
+                  <i class="bi bi-exclamation-triangle" style="font-size:15px;color:#b3540a"></i>
+                  <span style="font:400 .82rem/1.5 'Public Sans';color:#4a5156">Só existe uma versão publicada por competência. Esta ação é irreversível.</span>
+                </div>
+              </div>
+              <div style="display:flex;gap:10px;padding:16px 20px;border-top:1px solid rgba(20,24,26,.12)">
+                <button onClick="{{ publicar }}" style="display:flex;align-items:center;gap:9px;background:#1f7a4d;color:#faf8f4;border:0;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer"><i class="bi bi-send-check" style="font-size:15px"></i>Publicar versão</button>
+                <button onClick="{{ fecharModalPub }}" style="border:1px solid #14181a;background:none;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer">Cancelar</button>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ toastAberto }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute;right:18px;bottom:18px;z-index:36;display:flex;align-items:center;gap:10px;max-width:320px;padding:12px 15px;background:#14181a;color:#faf8f4;border-radius:3px;box-shadow:0 16px 36px -16px rgba(20,24,26,.5)">
+              <i class="bi {{ toastIcone }}" style="font-size:16px;color:{{ toastCor }}"></i>
+              <span style="font:400 .84rem 'Public Sans'">{{ toastTexto }}</span>
+            </div>
+          </sc-if>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1600,&quot;height&quot;:950}}">
+class Component extends DCLogic {
+  state = {
+    papel: 'cliente', rota: 'painel', vista: 'ambos',
+    mes: '2026-08', mesAberto: false, userAberto: false, navAberta: false,
+    abaC: 'composicao', periodo: '12m', justAberta: false, fitaHover: -1,
+    filtro: 'Todos', drawerCart: null,
+    qIdx: 0, qDone: false,
+    abaA: 'composicao', modo: 'view', modalPub: false, drawerNova: false, drawerRent: false,
+    pesos: { TD: 38.5, IT: 40, MX: 20 },
+    drawerUser: null, classeSel: 'Ações BR', relGerado: {}, toast: null
+  };
+
+  dados = {
+    composicao: [
+      { ini: 'TD', nome: 'Tesouro IPCA+ 2035', classe: 'Renda Fixa', status: 'MANTER', peso: 30 },
+      { ini: 'VL', nome: 'VALE3', classe: 'Ações BR · Mineração', status: 'MANTER', peso: 20 },
+      { ini: 'BB', nome: 'BBDC4', classe: 'Ações BR · Bancos', status: 'MANTER', peso: 30 },
+      { ini: 'MX', nome: 'MXRF11', classe: 'FII · Papel', status: 'ENTROU', peso: 20 }
+    ],
+    fita: [
+      { classe: 'Renda Fixa', pct: 30 },
+      { classe: 'Ações BR', pct: 50 },
+      { classe: 'FII', pct: 20 }
+    ],
+    mov: {
+      entradas: [{ ini: 'MX', nome: 'MXRF11', classe: 'FII · Papel', status: 'ENTROU', delta: '20,00 %' }],
+      saidas: [{ ini: 'PT', nome: 'PETR4', classe: 'Ações BR · Petróleo', status: 'SAIU', delta: '−15,00 p.p.' }],
+      alteracoes: [
+        { ini: 'TD', nome: 'Tesouro IPCA+ 2035', classe: '25,00 % → 30,00 %', status: 'AUMENTOU', delta: '+5,00 p.p.' },
+        { ini: 'VL', nome: 'VALE3', classe: '25,00 % → 20,00 %', status: 'REDUZIU', delta: '−5,00 p.p.' }
+      ],
+      mantidos: [{ ini: 'BB', nome: 'BBDC4', classe: 'Ações BR · Bancos', status: 'MANTER', delta: '30,00 %' }]
+    },
+    serie: [
+      { mes: 'Set/25', c: 0.72, cdi: 0.80, ib: 1.90 },
+      { mes: 'Out/25', c: 1.10, cdi: 0.82, ib: -1.20 },
+      { mes: 'Nov/25', c: 0.65, cdi: 0.79, ib: 0.40 },
+      { mes: 'Dez/25', c: 1.42, cdi: 0.84, ib: 3.10 },
+      { mes: 'Jan/26', c: 2.00, cdi: 0.85, ib: 1.60 },
+      { mes: 'Fev/26', c: 0.30, cdi: 0.84, ib: -2.40 },
+      { mes: 'Mar/26', c: 1.40, cdi: 0.86, ib: 2.80 },
+      { mes: 'Abr/26', c: 1.10, cdi: 0.83, ib: 0.90 },
+      { mes: 'Mai/26', c: 1.25, cdi: 0.85, ib: 1.40 },
+      { mes: 'Jun/26', c: -0.10, cdi: 0.84, ib: -1.80 },
+      { mes: 'Jul/26', c: 1.35, cdi: 0.86, ib: 2.20 },
+      { mes: 'Ago/26', c: 1.85, cdi: 0.87, ib: 2.10 }
+    ],
+    catalogo: [
+      { id: 1, perfil: 'CONSERVADOR', nivel: 1, nome: 'Carteira Conservadora Patrimonial', descricao: 'Preservação de capital com indexação à inflação e liquidez alta.', ativos: 5, fita: [85, 10, 5], meta: '5 ativos · Renda Fixa 85 %' },
+      { id: 2, perfil: 'MODERADO', nivel: 2, nome: 'Carteira Moderada Estratégica', descricao: 'Núcleo em renda fixa com parcela em ações e fundos imobiliários.', ativos: 4, fita: [30, 50, 20], meta: '4 ativos · sua carteira' },
+      { id: 3, perfil: 'ARROJADO', nivel: 3, nome: 'Carteira Arrojada Multimercado', descricao: 'Maior exposição a renda variável e multimercado, oscilação alta.', ativos: 7, fita: [20, 55, 25], meta: '7 ativos · Ações BR 55 %' },
+      { id: 4, perfil: 'SOFISTICADO', nivel: 4, nome: 'Carteira Sofisticada Global', descricao: 'Renda variável global, câmbio e ativos alternativos.', ativos: 9, fita: [10, 45, 45], meta: '9 ativos · Global 45 %' }
+    ],
+    perguntas: [
+      { t: 'Qual é o seu principal objetivo com esses investimentos?', o: ['Preservar o valor do que já tenho', 'Crescer um pouco acima da inflação', 'Buscar crescimento com oscilação', 'Buscar o retorno máximo possível'] },
+      { t: 'Por quanto tempo pretende manter esse dinheiro investido?', o: ['Até 1 ano', 'De 1 a 3 anos', 'De 3 a 5 anos', 'Mais de 5 anos'] },
+      { t: 'Se a carteira caísse 15 % em um mês, o que você faria?', o: ['Resgataria tudo', 'Resgataria parte', 'Manteria a posição', 'Aportaria mais'] },
+      { t: 'Quanto do seu patrimônio esse valor representa?', o: ['Mais de 75 %', 'De 50 % a 75 %', 'De 25 % a 50 %', 'Menos de 25 %'] },
+      { t: 'Qual é a sua experiência com renda variável?', o: ['Nenhuma', 'Já investi em fundos', 'Invisto em ações e FII', 'Opero derivativos'] }
+    ],
+    relatorios: [
+      { ano: '2026', itens: [
+        { titulo: 'Relatório de Performance — Agosto/2026', meta: 'Gerado em 01/09/2026 · 471 KB' },
+        { titulo: 'Relatório de Performance — Julho/2026', meta: 'Gerado em 01/08/2026 · 463 KB' },
+        { titulo: 'Relatório de Performance — Junho/2026', meta: 'Gerado em 01/07/2026 · 455 KB' },
+        { titulo: 'Relatório de Performance — Maio/2026', meta: 'Gerado em 01/06/2026 · 448 KB' }
+      ] },
+      { ano: '2025', itens: [
+        { titulo: 'Relatório de Performance — Dezembro/2025', meta: 'Gerado em 02/01/2026 · 441 KB' },
+        { titulo: 'Relatório de Performance — Novembro/2025', meta: 'Gerado em 01/12/2025 · 437 KB' }
+      ] }
+    ],
+    usuarios: [
+      { id: 184, nome: 'Ana Paula Silva', email: 'ana.silva@email.com', perfil: 'MODERADO', nivel: 2, papel: 'Cliente', status: 'Ativo', desde: '12/02/2026' },
+      { id: 176, nome: 'Carlos Menezes', email: 'carlos.menezes@email.com', perfil: 'ARROJADO', nivel: 3, papel: 'Cliente', status: 'Ativo', desde: '03/01/2026' },
+      { id: 158, nome: 'Beatriz Lorenzo', email: 'beatriz.l@email.com', perfil: 'CONSERVADOR', nivel: 1, papel: 'Cliente', status: 'Ativo', desde: '22/11/2025' },
+      { id: 143, nome: 'Rafael Duarte', email: 'rafael.duarte@aiinvest.com.br', perfil: '—', nivel: 0, papel: 'Analista', status: 'Ativo', desde: '01/09/2025' },
+      { id: 121, nome: 'Helena Prado', email: 'helena.prado@email.com', perfil: 'SOFISTICADO', nivel: 4, papel: 'Cliente', status: 'Inativo', desde: '14/07/2025' }
+    ],
+    ativos: [
+      { ini: 'TD', ticker: 'IPCA2035', nome: 'Tesouro IPCA+ 2035', classe: 'Renda Fixa', carteiras: 3, status: 'Ativo' },
+      { ini: 'IT', ticker: 'ITUB4', nome: 'Itaú Unibanco PN', classe: 'Ações BR', carteiras: 2, status: 'Ativo' },
+      { ini: 'VL', ticker: 'VALE3', nome: 'Vale ON', classe: 'Ações BR', carteiras: 2, status: 'Ativo' },
+      { ini: 'BB', ticker: 'BBDC4', nome: 'Bradesco PN', classe: 'Ações BR', carteiras: 1, status: 'Ativo' },
+      { ini: 'MX', ticker: 'MXRF11', nome: 'Maxi Renda FII', classe: 'FII', carteiras: 2, status: 'Ativo' },
+      { ini: 'PT', ticker: 'PETR4', nome: 'Petrobras PN', classe: 'Ações BR', carteiras: 0, status: 'Inativo' }
+    ],
+    versoes: [
+      { comp: 'Setembro 2026', status: 'Rascunho', ativos: 3, publicada: '—' },
+      { comp: 'Agosto 2026', status: 'Publicada', ativos: 4, publicada: '01/08/2026' },
+      { comp: 'Julho 2026', status: 'Publicada', ativos: 4, publicada: '01/07/2026' },
+      { comp: 'Junho 2026', status: 'Publicada', ativos: 5, publicada: '01/06/2026' }
+    ],
+    rentab: [
+      { comp: 'Agosto 2026', c: 1.85, cdi: 0.87, ib: 2.10 },
+      { comp: 'Julho 2026', c: 1.35, cdi: 0.86, ib: 2.20 },
+      { comp: 'Junho 2026', c: -0.10, cdi: 0.84, ib: -1.80 },
+      { comp: 'Maio 2026', c: 1.25, cdi: 0.85, ib: 1.40 }
+    ],
+    relAdmin: [
+      { comp: 'Agosto 2026', status: 'Publicado', meta: '01/09/2026 · 471 KB' },
+      { comp: 'Julho 2026', status: 'Publicado', meta: '01/08/2026 · 463 KB' },
+      { comp: 'Junho 2026', status: 'Publicado', meta: '01/07/2026 · 455 KB' }
+    ]
+  };
+
+  meses = [{ v: '2026-08', l: 'Agosto 2026' }, { v: '2026-07', l: 'Julho 2026' }, { v: '2026-06', l: 'Junho 2026' }, { v: '2026-05', l: 'Maio 2026' }];
+  rampa = ['rgba(20,24,26,.88)', 'rgba(20,24,26,.70)', 'rgba(20,24,26,.54)', 'rgba(20,24,26,.40)', 'rgba(20,24,26,.28)', 'rgba(20,24,26,.18)'];
+
+  set(patch) { this.setState(patch); }
+  toast(texto, tipo) {
+    this.setState({ toast: { texto, tipo: tipo || 'ok' } });
+    clearTimeout(this._t);
+    this._t = setTimeout(() => this.setState({ toast: null }), 4000);
+  }
+  navegar(rota) { this.setState({ rota, mesAberto: false, userAberto: false, navAberta: false, drawerCart: null, drawerUser: null }); }
+
+  pct(v, sinal) {
+    const s = Math.abs(v).toFixed(2).replace('.', ',');
+    if (!sinal) return s + ' %';
+    return (v > 0 ? '+' : v < 0 ? '−' : '') + s + ' %';
+  }
+  corSinal(v) { return v > 0 ? '#1f7a4d' : v < 0 ? '#b3540a' : '#666b70'; }
+  estilo(status) {
+    const m = {
+      ENTROU: { cor: '#1f7a4d', icone: 'bi-arrow-down-right' },
+      AUMENTOU: { cor: '#1f7a4d', icone: 'bi-arrow-up' },
+      MANTER: { cor: '#666b70', icone: 'bi-dash' },
+      REDUZIU: { cor: '#b3540a', icone: 'bi-arrow-down' },
+      SAIU: { cor: '#b3540a', icone: 'bi-arrow-up-right' }
+    };
+    return m[status] || m.MANTER;
+  }
+  medidor(nivel, verde) {
+    return [0, 1, 2, 3].map(i => ({ bg: i < nivel ? (verde ? '#1f7a4d' : '#14181a') : 'transparent' }));
+  }
+  serieAcum(campo, lista) {
+    let v = 100; const out = [v];
+    lista.forEach(p => { v = v * (1 + p[campo] / 100); out.push(v); });
+    return out;
+  }
+
+  renderVals() {
+    const s = this.state, d = this.dados, ehCliente = s.papel === 'cliente';
+    const mesLabel = (this.meses.find(m => m.v === s.mes) || this.meses[0]).l;
+
+    const navCliente = [
+      { grupo: 'Principal', itens: [['painel', 'Painel', 'bi-columns-gap'], ['minha-carteira', 'Minha carteira', 'bi-pie-chart']] },
+      { grupo: 'Documentos', itens: [['relatorios', 'Relatórios', 'bi-file-earmark-text']] },
+      { grupo: 'Descobrir', itens: [['carteiras', 'Carteiras', 'bi-collection']] },
+      { grupo: 'Conta', itens: [['conta', 'Minha conta', 'bi-person']] }
+    ];
+    const navAdmin = [
+      { grupo: 'Gestão', itens: [['admin', 'Painel', 'bi-columns-gap'], ['admin-carteiras', 'Carteiras', 'bi-collection'], ['admin-ativos', 'Ativos', 'bi-bar-chart-steps'], ['admin-usuarios', 'Usuários', 'bi-people']] },
+      { grupo: 'Sistema', itens: [['admin-config', 'Configurações', 'bi-sliders']] }
+    ];
+    const ativoDe = r => s.rota === r || (r === 'admin-carteiras' && s.rota === 'admin-carteira');
+    const nav = (ehCliente ? navCliente : navAdmin).map(g => ({
+      grupo: g.grupo,
+      itens: g.itens.map(([rota, rotulo, icone]) => {
+        const on = ativoDe(rota);
+        return {
+          rotulo, icone,
+          bg: on ? '#faf8f4' : 'transparent',
+          fg: on ? '#14181a' : '#4a5156',
+          peso: on ? 600 : 500,
+          barra: on ? '#1f7a4d' : 'transparent',
+          go: () => this.navegar(rota),
+          goFecha: () => this.navegar(rota)
+        };
+      })
+    }));
+
+    const titulos = {
+      painel: 'Painel', 'minha-carteira': 'Minha carteira', relatorios: 'Relatórios', carteiras: 'Carteiras',
+      conta: 'Minha conta', avaliacao: 'Avaliação de perfil', admin: 'Painel administrativo',
+      'admin-carteiras': 'Carteiras', 'admin-carteira': 'Carteira Moderada Estratégica',
+      'admin-ativos': 'Ativos', 'admin-usuarios': 'Usuários', 'admin-config': 'Configurações'
+    };
+    const rotasUrl = {
+      painel: '/painel', 'minha-carteira': '/minha-carteira?aba=' + s.abaC, relatorios: '/relatorios',
+      carteiras: '/carteiras' + (s.drawerCart ? '?carteira=' + s.drawerCart : ''), conta: '/conta', avaliacao: '/avaliacao',
+      admin: '/admin', 'admin-carteiras': '/admin/carteiras',
+      'admin-carteira': '/admin/carteiras/2?aba=' + s.abaA + (s.modo !== 'view' ? '&modo=' + s.modo : ''),
+      'admin-ativos': '/admin/ativos', 'admin-usuarios': '/admin/usuarios' + (s.drawerUser ? '?usuario=' + s.drawerUser : ''), 'admin-config': '/admin/configuracoes'
+    };
+
+    const wide = { wide: true, narrow: false, w: '1180px', h: '860px', label: 'Desktop · 1180 (layout de 1440)', pad: '32px 24px', padTop: '0 20px', padFull: '40px 24px', kpi: 'repeat(auto-fit,minmax(190px,1fr))', dois: 'minmax(0,1.35fr) minmax(0,1fr)', cards: 'repeat(auto-fit,minmax(280px,1fr))', linha: 'minmax(0,1fr) 150px 76px', perf: 'minmax(0,1fr) 110px 100px 110px 110px', rel: 'minmax(0,1fr) 220px 120px', hist: 'minmax(0,1fr) 80px 140px', hideCell: 'block', hideFlex: 'flex', navAberta: false };
+    const narrow = { wide: false, narrow: true, w: '375px', h: '812px', label: 'Mobile · 375', pad: '20px 16px 40px', padTop: '0 12px', padFull: '24px 16px', kpi: '1fr', dois: '1fr', cards: '1fr', linha: 'minmax(0,1fr) auto', perf: 'minmax(0,1fr) auto', rel: 'minmax(0,1fr) auto', hist: 'minmax(0,1fr) auto', hideCell: 'none', hideFlex: 'none', navAberta: s.navAberta };
+    const frames = s.vista === 'ambos' ? [wide, narrow] : [wide];
+
+    const stat = a => Object.assign({}, a, this.estilo(a.status), { pesoFmt: this.pct(a.peso) });
+    const fita = d.fita.map((x, i) => ({
+      w: x.pct + '%',
+      cor: s.fitaHover === i ? '#1f7a4d' : this.rampa[i],
+      peso: s.fitaHover === i ? 600 : 400,
+      texto: x.classe + ' ' + this.pct(x.pct),
+      enter: () => this.setState({ fitaHover: i }),
+      leave: () => this.setState({ fitaHover: -1 })
+    }));
+
+    const lista = s.periodo === '3m' ? d.serie.slice(-3) : s.periodo === '6m' ? d.serie.slice(-6) : d.serie;
+    const sc = this.serieAcum('c', lista), sd = this.serieAcum('cdi', lista), si = this.serieAcum('ib', lista);
+    const todos = sc.concat(sd, si), min = Math.min.apply(null, todos), max = Math.max.apply(null, todos);
+    const pontos = arr => arr.map((v, i) => {
+      const x = (i / (arr.length - 1)) * 716 + 2;
+      const y = 232 - ((v - min) / (max - min || 1)) * 220;
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    const ultX = 718, ultY = (232 - ((sc[sc.length - 1] - min) / (max - min || 1)) * 220).toFixed(1);
+    const eixoIdx = [0, Math.floor(lista.length / 3), Math.floor((2 * lista.length) / 3), lista.length - 1];
+
+    const somaPesos = Math.round((s.pesos.TD + s.pesos.IT + s.pesos.MX) * 100) / 100;
+    const diff = Math.round((100 - somaPesos) * 100) / 100;
+
+    const drawerCart = s.drawerCart ? d.catalogo.find(c => c.id === s.drawerCart) : null;
+    const drawerUser = s.drawerUser ? d.usuarios.find(u => u.id === s.drawerUser) : null;
+    const classes = ['Renda Fixa', 'Ações BR', 'FII'];
+
+    const vals = {
+      frames, nav, ehCliente,
+      rotaAtual: rotasUrl[s.rota] || '/',
+      tituloRota: titulos[s.rota] || '',
+      mesLabel, mesAberto: s.mesAberto, userAberto: s.userAberto,
+      temCompetencia: ['painel', 'minha-carteira', 'relatorios', 'admin', 'admin-carteira'].indexOf(s.rota) >= 0,
+      nomeUsuario: ehCliente ? 'Ana Paula Silva' : 'Rafael Duarte',
+      emailUsuario: ehCliente ? 'ana.silva@email.com' : 'rafael.duarte@aiinvest.com.br',
+      iniciais: ehCliente ? 'AS' : 'RD',
+      labelAlternar: ehCliente ? 'Ver como analista' : 'Ver como investidor',
+      nomeCarteira: 'Carteira Moderada Estratégica',
+      qtdAtivos: d.composicao.length,
+
+      btnClienteBg: ehCliente ? '#faf8f4' : 'transparent', btnClienteFg: ehCliente ? '#14181a' : 'rgba(250,248,244,.7)',
+      btnAdminBg: ehCliente ? 'transparent' : '#faf8f4', btnAdminFg: ehCliente ? 'rgba(250,248,244,.7)' : '#14181a',
+      btnDeskBg: s.vista === 'desktop' ? '#faf8f4' : 'transparent', btnDeskFg: s.vista === 'desktop' ? '#14181a' : 'rgba(250,248,244,.7)',
+      btnAmbosBg: s.vista === 'ambos' ? '#faf8f4' : 'transparent', btnAmbosFg: s.vista === 'ambos' ? '#14181a' : 'rgba(250,248,244,.7)',
+
+      shellApp: s.rota !== 'avaliacao',
+      shellFull: s.rota === 'avaliacao',
+      ePainel: s.rota === 'painel', eMinhaCarteira: s.rota === 'minha-carteira', eRelatorios: s.rota === 'relatorios',
+      eCatalogo: s.rota === 'carteiras', eConta: s.rota === 'conta',
+      eAdminPainel: s.rota === 'admin', eAdminCarteiras: s.rota === 'admin-carteiras', eAdminCarteira: s.rota === 'admin-carteira',
+      eAdminAtivos: s.rota === 'admin-ativos', eAdminUsuarios: s.rota === 'admin-usuarios', eAdminConfig: s.rota === 'admin-config',
+
+      composicao: d.composicao.map(stat), fita,
+      kpisCliente: [
+        { rotulo: 'Rentabilidade do mês', valor: '+1,85 %', cor: '#1f7a4d', nota: 'CDI do mês: +0,87 %' },
+        { rotulo: 'Acumulado no ano', valor: '+8,42 %', cor: '#1f7a4d', nota: 'CDI no ano: +6,80 %' },
+        { rotulo: '% do CDI no ano', valor: '212,6 %', cor: '#14181a', nota: 'Carteira sobre o CDI' },
+        { rotulo: 'Ativos na carteira', valor: '4', cor: '#14181a', nota: 'Revisada em 01/08/2026' }
+      ],
+      movResumo: d.mov.entradas.concat(d.mov.saidas, d.mov.alteracoes).map(stat),
+
+      abasCarteira: [['composicao', 'Composição'], ['movimentacoes', 'Movimentações'], ['performance', 'Performance']].map(([k, r]) => ({
+        rotulo: r, cor: s.abaC === k ? '#14181a' : '#666b70', borda: s.abaC === k ? '#1f7a4d' : 'transparent',
+        go: () => this.setState({ abaC: k })
+      })),
+      abaComposicao: s.abaC === 'composicao', abaMov: s.abaC === 'movimentacoes', abaPerf: s.abaC === 'performance',
+      justAberta: s.justAberta, iconeJust: s.justAberta ? 'bi-chevron-up' : 'bi-chevron-down',
+      toggleJust: () => this.setState({ justAberta: !s.justAberta }),
+
+      gruposMov: [
+        { titulo: 'Entradas', icone: 'bi-arrow-down-right', cor: '#1f7a4d', itens: d.mov.entradas.map(stat), contagem: d.mov.entradas.length + ' ativo', vazio: false, textoVazio: '' },
+        { titulo: 'Saídas', icone: 'bi-arrow-up-right', cor: '#b3540a', itens: d.mov.saidas.map(stat), contagem: d.mov.saidas.length + ' ativo', vazio: false, textoVazio: '' },
+        { titulo: 'Alterações de peso', icone: 'bi-arrow-left-right', cor: '#14181a', itens: d.mov.alteracoes.map(stat), contagem: d.mov.alteracoes.length + ' ativos', vazio: false, textoVazio: '' },
+        { titulo: 'Mantidos', icone: 'bi-dash', cor: '#666b70', itens: d.mov.mantidos.map(stat), contagem: d.mov.mantidos.length + ' ativo', vazio: false, textoVazio: '' }
+      ],
+
+      kpisPerf: [
+        { rotulo: 'Mês', valor: '+1,85 %', cor: '#1f7a4d', nota: 'CDI +0,87 % · Ibov +2,10 %' },
+        { rotulo: 'No ano', valor: '+8,42 %', cor: '#1f7a4d', nota: 'CDI +6,80 %' },
+        { rotulo: '% do CDI', valor: '212,6 %', cor: '#14181a', nota: 'Acumulado de 2026' },
+        { rotulo: 'Meses positivos', valor: '11 de 12', cor: '#14181a', nota: 'Últimos 12 meses' }
+      ],
+      periodos: [['3m', '3M'], ['6m', '6M'], ['12m', '12M'], ['max', 'Máx']].map(([k, r]) => ({
+        rotulo: r, bg: s.periodo === k ? '#14181a' : 'transparent', cor: s.periodo === k ? '#faf8f4' : '#4a5156',
+        go: () => this.setState({ periodo: k })
+      })),
+      linhaCarteira: pontos(sc), linhaCdi: pontos(sd), linhaIbov: pontos(si), ultimoX: ultX, ultimoY: ultY,
+      eixoX: eixoIdx.map(i => ({ label: lista[i].mes })),
+      tabelaPerf: lista.slice().reverse().map(p => ({
+        mes: p.mes, carteira: this.pct(p.c, true), cdi: this.pct(p.cdi, true), ibov: this.pct(p.ib, true),
+        pctCdi: (p.c / p.cdi * 100).toFixed(1).replace('.', ',') + ' %', cor: this.corSinal(p.c)
+      })),
+
+      anosRelatorio: d.relatorios.map(a => ({ ano: a.ano, contagem: a.itens.length + ' relatórios', itens: a.itens })),
+
+      filtrosPerfil: ['Todos', 'CONSERVADOR', 'MODERADO', 'ARROJADO', 'SOFISTICADO'].map(p => ({
+        rotulo: p === 'Todos' ? 'Todos os perfis' : p,
+        bg: s.filtro === p ? '#14181a' : 'transparent', cor: s.filtro === p ? '#faf8f4' : '#4a5156',
+        borda: s.filtro === p ? '#14181a' : 'rgba(20,24,26,.12)',
+        go: () => this.setState({ filtro: p })
+      })),
+      catalogo: d.catalogo.filter(c => s.filtro === 'Todos' || c.perfil === s.filtro).map(c => ({
+        nome: c.nome, descricao: c.descricao, perfil: c.perfil, meta: c.meta,
+        corPerfil: c.id === 2 ? '#1f7a4d' : '#4a5156',
+        medidor: this.medidor(c.nivel, c.id === 2),
+        fita: c.fita.map((p, i) => ({ w: p + '%', cor: this.rampa[i] })),
+        abrir: () => this.setState({ drawerCart: c.id })
+      })),
+      drawerCarteiraAberto: !!drawerCart,
+      larguraDrawer: 'min(92%,560px)',
+      drawerNome: drawerCart ? drawerCart.nome : '',
+      drawerQtd: drawerCart ? drawerCart.ativos : 0,
+      drawerNaoRecomendada: !!drawerCart && drawerCart.id !== 2,
+      drawerTexto: drawerCart ? drawerCart.descricao + ' A composição é revisada mensalmente pela equipe de análise e publicada no primeiro dia útil do mês.' : '',
+      drawerFita: drawerCart ? drawerCart.fita.map((p, i) => ({ w: p + '%', cor: this.rampa[i], texto: classes[i] + ' ' + this.pct(p) })) : [],
+      drawerItens: drawerCart && drawerCart.id === 2 ? d.composicao.map(stat) : [
+        { ini: 'TD', nome: 'Tesouro IPCA+ 2035', classe: 'Renda Fixa', pesoFmt: this.pct(drawerCart ? drawerCart.fita[0] : 0) },
+        { ini: 'IT', nome: 'ITUB4', classe: 'Ações BR · Bancos', pesoFmt: this.pct(drawerCart ? drawerCart.fita[1] : 0) },
+        { ini: 'MX', nome: 'MXRF11', classe: 'FII · Papel', pesoFmt: this.pct(drawerCart ? drawerCart.fita[2] : 0) }
+      ],
+      fecharDrawerCarteira: () => this.setState({ drawerCart: null }),
+
+      dadosConta: [
+        { rotulo: 'Nome', valor: 'Ana Paula Silva' },
+        { rotulo: 'E-mail', valor: 'ana.silva@email.com' },
+        { rotulo: 'Cliente desde', valor: '12/02/2026' },
+        { rotulo: 'Carteira vinculada', valor: 'Moderada Estratégica' }
+      ],
+      historicoConta: [
+        { data: '19/08/2026', pontos: '42', perfil: 'MODERADO', cor: '#1f7a4d' },
+        { data: '14/02/2026', pontos: '38', perfil: 'MODERADO', cor: '#4a5156' },
+        { data: '12/02/2026', pontos: '22', perfil: 'CONSERVADOR', cor: '#4a5156' }
+      ],
+
+      qAberto: !s.qDone, qResultado: s.qDone,
+      qTitulo: d.perguntas[s.qIdx] ? d.perguntas[s.qIdx].t : '',
+      qContador: 'Pergunta ' + (s.qIdx + 1) + ' de ' + d.perguntas.length,
+      qProgresso: Math.round(((s.qIdx) / d.perguntas.length) * 100) + '%',
+      qOpcoes: (d.perguntas[s.qIdx] ? d.perguntas[s.qIdx].o : []).map((t, i) => ({
+        texto: t, tecla: String(i + 1), bg: '#faf8f4', borda: 'rgba(20,24,26,.12)',
+        pick: () => {
+          if (s.qIdx + 1 >= d.perguntas.length) this.setState({ qDone: true });
+          else this.setState({ qIdx: s.qIdx + 1 });
+        }
+      })),
+      qVoltar: () => this.setState({ qIdx: Math.max(0, s.qIdx - 1) }),
+      qRefazer: () => this.setState({ qDone: false, qIdx: 0 }),
+      irPainel: () => this.navegar('painel'),
+      refazerAvaliacao: () => this.setState({ rota: 'avaliacao', qDone: false, qIdx: 0, navAberta: false, userAberto: false }),
+
+      toggleMes: () => this.setState({ mesAberto: !s.mesAberto, userAberto: false }),
+      meses: this.meses.map(m => ({
+        label: m.l, bg: m.v === s.mes ? '#f2efe8' : '#faf8f4', peso: m.v === s.mes ? 600 : 400,
+        icone: m.v === s.mes ? 'bi-check2' : 'bi-blank',
+        pick: () => this.setState({ mes: m.v, mesAberto: false })
+      })),
+      toggleUser: () => this.setState({ userAberto: !s.userAberto, mesAberto: false }),
+      irConta: () => this.navegar('conta'),
+      alternarVisao: () => this.setState({ papel: ehCliente ? 'admin' : 'cliente', rota: ehCliente ? 'admin' : 'painel', userAberto: false }),
+      sair: () => this.toast('Sessão encerrada'),
+      verCliente: () => this.setState({ papel: 'cliente', rota: 'painel' }),
+      verAdmin: () => this.setState({ papel: 'admin', rota: 'admin' }),
+      verDesktop: () => this.setState({ vista: 'desktop' }),
+      verAmbos: () => this.setState({ vista: 'ambos' }),
+      abrirNav: () => this.setState({ navAberta: true }),
+      fecharNav: () => this.setState({ navAberta: false }),
+      irCarteira: () => this.setState({ rota: 'minha-carteira', abaC: 'composicao' }),
+      irMovimentacoes: () => this.setState({ rota: 'minha-carteira', abaC: 'movimentacoes' }),
+      baixar: () => this.toast('Download iniciado'),
+
+      toastAberto: !!s.toast,
+      toastTexto: s.toast ? s.toast.texto : '',
+      toastIcone: s.toast && s.toast.tipo === 'warn' ? 'bi-exclamation-triangle' : 'bi-check-circle',
+      toastCor: s.toast && s.toast.tipo === 'warn' ? '#e59a4a' : '#5fbf8d'
+    };
+
+    return Object.assign(vals, this.adminVals(somaPesos, diff, drawerUser, stat));
+  }
+
+  adminVals(soma, diff, drawerUser, stat) {
+    const s = this.state, d = this.dados;
+    const rascunho = [
+      { ini: 'TD', nome: 'Tesouro IPCA+ 2035', classe: 'Renda Fixa', chave: 'TD', status: 'AUMENTOU' },
+      { ini: 'IT', nome: 'ITUB4', classe: 'Ações BR · Bancos', chave: 'IT', status: 'ENTROU' },
+      { ini: 'MX', nome: 'MXRF11', classe: 'FII · Papel', chave: 'MX', status: 'MANTER' }
+    ];
+    const ajustar = (k, delta) => () => {
+      const p = Object.assign({}, this.state.pesos);
+      p[k] = Math.max(0, Math.round((p[k] + delta) * 100) / 100);
+      this.setState({ pesos: p });
+    };
+    const classeAtual = s.classeSel;
+    const ativosFiltrados = d.ativos.filter(a => classeAtual === 'Todas' || a.classe === classeAtual);
+
+    return {
+      kpisAdmin: [
+        { rotulo: 'Investidores ativos', valor: '240', nota: '60 conservadores · 110 moderados' },
+        { rotulo: 'Carteiras ativas', valor: '4', nota: 'Uma por perfil' },
+        { rotulo: 'Versões em rascunho', valor: '1', nota: 'Setembro 2026' },
+        { rotulo: 'Relatórios de agosto', valor: '3 de 4', nota: 'Falta a carteira sofisticada' }
+      ],
+      distribuicao: [
+        { perfil: 'Conservador', qtd: '60', w: '55%', cor: 'rgba(20,24,26,.88)' },
+        { perfil: 'Moderado', qtd: '110', w: '100%', cor: 'rgba(20,24,26,.70)' },
+        { perfil: 'Arrojado', qtd: '55', w: '50%', cor: 'rgba(20,24,26,.54)' },
+        { perfil: 'Sofisticado', qtd: '15', w: '14%', cor: 'rgba(20,24,26,.40)' }
+      ],
+      checklist: [
+        { titulo: 'Rebalancear carteiras de setembro', destino: 'Carteiras → Composição', estado: '2 de 4', icone: 'bi-circle', cor: '#666b70', go: () => this.setState({ rota: 'admin-carteira', abaA: 'composicao' }) },
+        { titulo: 'Revisar e publicar versões', destino: 'Carteiras → Versões', estado: '0 de 4', icone: 'bi-circle', cor: '#666b70', go: () => this.setState({ rota: 'admin-carteira', abaA: 'versoes' }) },
+        { titulo: 'Lançar rentabilidade de agosto', destino: 'Carteiras → Rentabilidade', estado: '4 de 4', icone: 'bi-check-circle', cor: '#1f7a4d', go: () => this.setState({ rota: 'admin-carteira', abaA: 'rentabilidade' }) },
+        { titulo: 'Gerar relatórios de agosto', destino: 'Carteiras → Relatórios', estado: '3 de 4', icone: 'bi-circle', cor: '#666b70', go: () => this.setState({ rota: 'admin-carteira', abaA: 'relatorios' }) }
+      ],
+      carteirasAdmin: d.catalogo.map(c => ({
+        nome: c.nome, perfil: c.perfil, ativos: c.ativos + ' ativos', investidores: c.id === 2 ? '110' : c.id === 1 ? '60' : c.id === 3 ? '55' : '15',
+        status: 'Ativa', medidor: this.medidor(c.nivel, false),
+        abrir: () => this.setState({ rota: 'admin-carteira', abaA: 'composicao', modo: 'view' }),
+        editar: () => this.setState({ drawerNova: true })
+      })),
+      drawerNovaAberto: s.drawerNova,
+      abrirNova: () => this.setState({ drawerNova: true }),
+      fecharNova: () => this.setState({ drawerNova: false }),
+      salvarNova: () => { this.setState({ drawerNova: false }); this.toast('Carteira salva'); },
+
+      abasAdmin: [['composicao', 'Composição'], ['versoes', 'Versões'], ['rentabilidade', 'Rentabilidade'], ['relatorios', 'Relatórios']].map(([k, r]) => ({
+        rotulo: r, cor: s.abaA === k ? '#14181a' : '#666b70', borda: s.abaA === k ? '#1f7a4d' : 'transparent',
+        go: () => this.setState({ abaA: k, modo: 'view' })
+      })),
+      abaAComp: s.abaA === 'composicao', abaAVers: s.abaA === 'versoes', abaARent: s.abaA === 'rentabilidade', abaARel: s.abaA === 'relatorios',
+      modoView: s.modo === 'view', modoEditar: s.modo === 'editar', modoRevisao: s.modo === 'revisao',
+      criarVersao: () => this.setState({ abaA: 'composicao', modo: 'editar' }),
+      voltarEditar: () => this.setState({ modo: 'editar' }),
+      sairEdicao: () => this.setState({ modo: 'view' }),
+      salvarRascunho: () => this.toast('Rascunho salvo'),
+      irRevisao: () => {
+        if (Math.abs(100 - soma) > 0.001) this.toast('A soma dos pesos está em ' + soma.toFixed(2).replace('.', ',') + ' %. Ajuste para 100,00 % antes de salvar.', 'warn');
+        else this.setState({ modo: 'revisao' });
+      },
+      abrirModalPub: () => this.setState({ modalPub: true }),
+      fecharModalPub: () => this.setState({ modalPub: false }),
+      publicar: () => { this.setState({ modalPub: false, modo: 'view' }); this.toast('Versão publicada'); },
+      modalPubAberto: s.modalPub,
+
+      editorItens: rascunho.map(a => Object.assign({}, a, this.estilo(a.status), {
+        pesoFmt: this.pct(s.pesos[a.chave]),
+        mais: ajustar(a.chave, 0.5),
+        menos: ajustar(a.chave, -0.5)
+      })),
+      somaFmt: soma.toFixed(2).replace('.', ',') + ' %',
+      somaCor: Math.abs(diff) < 0.001 ? '#1f7a4d' : '#b3540a',
+      somaW: Math.min(100, soma) + '%',
+      somaOk: Math.abs(diff) < 0.001,
+      somaFora: Math.abs(diff) >= 0.001,
+      diffFmt: (diff > 0 ? 'Faltam ' : 'Excedem ') + Math.abs(diff).toFixed(2).replace('.', ',') + ' p.p.',
+      btnSalvarBg: Math.abs(diff) < 0.001 ? '#1f7a4d' : 'rgba(20,24,26,.18)',
+      btnSalvarCursor: Math.abs(diff) < 0.001 ? 'pointer' : 'not-allowed',
+
+      composicaoRascunho: rascunho.map(a => Object.assign({}, a, this.estilo(a.status), { pesoFmt: this.pct(s.pesos[a.chave]) })),
+      versoes: d.versoes.map(v => ({
+        comp: v.comp, status: v.status, ativos: v.ativos + ' ativos', publicada: v.publicada,
+        cor: v.status === 'Publicada' ? '#1f7a4d' : '#666b70',
+        ponto: v.status === 'Publicada' ? '#1f7a4d' : 'rgba(20,24,26,.28)',
+        acao: v.status === 'Rascunho' ? 'Editar' : 'Ver',
+        go: () => v.status === 'Rascunho' ? this.setState({ abaA: 'composicao', modo: 'editar' }) : this.setState({ abaA: 'composicao', modo: 'view' })
+      })),
+      rentabilidade: d.rentab.map(r => ({
+        comp: r.comp, c: this.pct(r.c, true), cdi: this.pct(r.cdi, true), ib: this.pct(r.ib, true),
+        pctCdi: (r.c / r.cdi * 100).toFixed(1).replace('.', ',') + ' %', cor: this.corSinal(r.c)
+      })),
+      drawerRentAberto: s.drawerRent,
+      abrirRent: () => this.setState({ drawerRent: true }),
+      fecharRent: () => this.setState({ drawerRent: false }),
+      salvarRent: () => { this.setState({ drawerRent: false }); this.toast('Rentabilidade lançada'); },
+      relatoriosAdmin: d.relAdmin.map(r => ({
+        comp: r.comp, status: s.relGerado[r.comp] ? 'Publicado' : r.status, meta: r.meta,
+        cor: '#1f7a4d', acao: 'Baixar', go: () => this.toast('Download iniciado')
+      })),
+      linhaSetembro: {
+        comp: 'Setembro 2026',
+        estado: s.relGerado['Setembro 2026'] === 'ok' ? 'Publicado · 468 KB' : s.relGerado['Setembro 2026'] === 'load' ? 'Gerando…' : 'Nenhum relatório gerado'
+      },
+      gerarSet: () => {
+        const g = Object.assign({}, this.state.relGerado, { 'Setembro 2026': 'load' });
+        this.setState({ relGerado: g });
+        setTimeout(() => {
+          this.setState({ relGerado: Object.assign({}, this.state.relGerado, { 'Setembro 2026': 'ok' }) });
+          this.toast('Relatório gerado');
+        }, 1400);
+      },
+      setGerando: s.relGerado['Setembro 2026'] === 'load',
+      setPronto: s.relGerado['Setembro 2026'] === 'ok',
+      setVazio: !s.relGerado['Setembro 2026'],
+
+      classesAtivos: ['Todas', 'Renda Fixa', 'Ações BR', 'FII'].map(c => ({
+        rotulo: c, bg: s.classeSel === c ? '#14181a' : 'transparent', cor: s.classeSel === c ? '#faf8f4' : '#4a5156',
+        borda: s.classeSel === c ? '#14181a' : 'rgba(20,24,26,.12)',
+        go: () => this.setState({ classeSel: c })
+      })),
+      ativos: ativosFiltrados.map(a => Object.assign({}, a, {
+        cor: a.status === 'Ativo' ? '#1f7a4d' : '#666b70',
+        carteirasFmt: a.carteiras + ' carteiras'
+      })),
+      classeResumo: {
+        nome: classeAtual === 'Todas' ? 'Todas as classes' : classeAtual,
+        total: ativosFiltrados.length + ' ativos cadastrados',
+        media: classeAtual === 'Renda Fixa' ? 'Participação média nas carteiras: 36,25 %' : classeAtual === 'Ações BR' ? 'Participação média nas carteiras: 40,00 %' : classeAtual === 'FII' ? 'Participação média nas carteiras: 23,75 %' : 'Participação média por classe entre 23 % e 40 %',
+        desc: classeAtual === 'Renda Fixa' ? 'Títulos públicos e privados de renda fixa, indexados à inflação ou ao CDI.' : classeAtual === 'Ações BR' ? 'Ações listadas na B3, selecionadas por liquidez e governança.' : classeAtual === 'FII' ? 'Fundos de investimento imobiliário de papel e de tijolo.' : 'Seleção de uma classe mostra descrição e estatísticas de uso.'
+      },
+      usuarios: d.usuarios.map(u => Object.assign({}, u, {
+        medidor: this.medidor(u.nivel, false),
+        cor: u.status === 'Ativo' ? '#1f7a4d' : '#b3540a',
+        abrir: () => this.setState({ drawerUser: u.id })
+      })),
+      drawerUserAberto: !!drawerUser,
+      userNome: drawerUser ? drawerUser.nome : '',
+      userEmail: drawerUser ? drawerUser.email : '',
+      userPapel: drawerUser ? drawerUser.papel : '',
+      userStatus: drawerUser ? drawerUser.status : '',
+      userDesde: drawerUser ? drawerUser.desde : '',
+      userPerfil: drawerUser ? drawerUser.perfil : '',
+      userMedidor: drawerUser ? this.medidor(drawerUser.nivel, false) : [],
+      fecharDrawerUser: () => this.setState({ drawerUser: null }),
+      timelineUser: [
+        { data: '19/08/2026', texto: 'Avaliação concluída · 42 pontos · MODERADO' },
+        { data: '14/02/2026', texto: 'Avaliação concluída · 38 pontos · MODERADO' },
+        { data: '12/02/2026', texto: 'Cadastro criado e primeira avaliação · 22 pontos · CONSERVADOR' }
+      ],
+      faixas: [
+        { nome: 'Conservador', faixa: '0 a 25 pontos', w: '25%', cor: 'rgba(20,24,26,.88)' },
+        { nome: 'Moderado', faixa: '26 a 50 pontos', w: '25%', cor: 'rgba(20,24,26,.70)' },
+        { nome: 'Arrojado', faixa: '51 a 75 pontos', w: '25%', cor: 'rgba(20,24,26,.54)' },
+        { nome: 'Sofisticado', faixa: '76 a 100 pontos', w: '25%', cor: 'rgba(20,24,26,.40)' }
+      ],
+      salvarConfig: () => this.toast('Parâmetros salvos'),
+      voltarCarteiras: () => this.navegar('admin-carteiras'),
+      adicionarAtivo: () => this.toast('Selecione o ativo na lista', 'warn'),
+      inativar: () => this.toast('Inativação exige confirmação', 'warn')
+    };
+  }
+}
+</script>
+</body>
+</html>
