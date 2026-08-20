@@ -31,6 +31,8 @@ button{font:inherit;color:inherit}
     <div style="display:flex;gap:2px;padding:2px;border:1px solid rgba(250,248,244,.22);border-radius:3px">
       <button onClick="{{ verCliente }}" style="border:0;background:{{ btnClienteBg }};color:{{ btnClienteFg }};font:700 .72rem 'Archivo';padding:4px 10px;border-radius:2px;cursor:pointer">Cliente</button>
       <button onClick="{{ verAdmin }}" style="border:0;background:{{ btnAdminBg }};color:{{ btnAdminFg }};font:700 .72rem 'Archivo';padding:4px 10px;border-radius:2px;cursor:pointer">Admin</button>
+      <button onClick="{{ verPublico }}" style="border:0;background:{{ btnPubBg }};color:{{ btnPubFg }};font:700 .72rem 'Archivo';padding:4px 10px;border-radius:2px;cursor:pointer">Público</button>
+      <button onClick="{{ verSistema }}" style="border:0;background:{{ btnSistBg }};color:{{ btnSistFg }};font:700 .72rem 'Archivo';padding:4px 10px;border-radius:2px;cursor:pointer">403 / 404</button>
     </div>
     <div style="display:flex;gap:2px;padding:2px;border:1px solid rgba(250,248,244,.22);border-radius:3px">
       <button onClick="{{ verDesktop }}" style="border:0;background:{{ btnDeskBg }};color:{{ btnDeskFg }};font:700 .72rem 'Archivo';padding:4px 10px;border-radius:2px;cursor:pointer">Desktop</button>
@@ -110,6 +112,191 @@ button{font:inherit;color:inherit}
                     </div>
                   </sc-if>
 
+                </div>
+              </div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ shellAuth }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;width:100%;min-width:0">
+              <div style="flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:26px;padding:{{ f.padFull }};overflow:auto">
+                <div style="display:flex;align-items:center;gap:9px;align-self:center">
+                  <span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:#14181a;color:#faf8f4;border-radius:3px;font:800 .72rem 'Archivo'">AI</span>
+                  <span style="font:800 .98rem 'Archivo';letter-spacing:-.01em">AI Invest</span>
+                </div>
+
+                <div style="width:100%;max-width:420px;background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;box-shadow:0 1px 2px rgba(20,24,26,.05),0 10px 28px -14px rgba(20,24,26,.18);overflow:hidden">
+                  <sc-if value="{{ eLogin }}" hint-placeholder-val="{{ true }}">
+                    <div style="padding:26px 24px;display:flex;flex-direction:column;gap:20px">
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Acesso</span>
+                        <h1 style="font:800 1.5rem/1.1 'Archivo';letter-spacing:-.01em">Entrar</h1>
+                        <p style="margin:0;font:400 .88rem/1.55 'Public Sans';color:#4a5156">Use o e-mail cadastrado para acessar sua carteira recomendada.</p>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <label style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70" for="auth-email">E-mail</label>
+                        <input id="auth-email" type="email" value="{{ email }}" onChange="{{ setEmail }}" placeholder="nome@email.com" style="height:42px;padding:0 12px;background:#faf8f4;border:1px solid {{ bordaEmail }};border-radius:3px;font:400 .9rem 'Public Sans';color:#14181a;outline-offset:3px">
+                        <sc-if value="{{ erroEmail }}" hint-placeholder-val="{{ false }}">
+                          <span style="font:400 .78rem 'Public Sans';color:#b3540a">Informe o e-mail cadastrado.</span>
+                        </sc-if>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <label style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70" for="auth-senha">Senha</label>
+                        <input id="auth-senha" type="password" value="{{ senha }}" onChange="{{ setSenha }}" placeholder="Sua senha" style="height:42px;padding:0 12px;background:#faf8f4;border:1px solid {{ bordaSenha }};border-radius:3px;font:400 .9rem 'Public Sans';color:#14181a;outline-offset:3px">
+                        <sc-if value="{{ erroSenha }}" hint-placeholder-val="{{ false }}">
+                          <span style="font:400 .78rem 'Public Sans';color:#b3540a">Informe sua senha para continuar.</span>
+                        </sc-if>
+                      </div>
+                      <sc-if value="{{ erroCredencial }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:flex;gap:10px;padding:12px 14px;background:rgba(179,84,10,.12);border:1px solid #b3540a;border-radius:3px">
+                          <i class="bi bi-exclamation-triangle" style="font-size:15px;color:#b3540a"></i>
+                          <span style="font:400 .82rem/1.5 'Public Sans';color:#14181a">E-mail ou senha não conferem. Verifique os dados e tente de novo.</span>
+                        </div>
+                      </sc-if>
+                      <button onClick="{{ entrar }}" style="height:44px;background:#1f7a4d;color:#faf8f4;border:0;border-radius:3px;font:700 .9rem 'Archivo';cursor:pointer">Entrar</button>
+                      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding-top:16px;border-top:1px solid rgba(20,24,26,.12)">
+                        <button onClick="{{ irRecuperar }}" style="border:0;background:none;padding:0;font:400 .84rem 'Public Sans';color:#1f7a4d;cursor:pointer;text-decoration:underline">Esqueci minha senha</button>
+                        <button onClick="{{ irCadastro }}" style="border:0;background:none;padding:0;font:700 .84rem 'Archivo';color:#14181a;cursor:pointer">Criar conta</button>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ eCadastro }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:26px 24px;display:flex;flex-direction:column;gap:18px">
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Cadastro</span>
+                        <h1 style="font:800 1.5rem/1.1 'Archivo';letter-spacing:-.01em">Criar conta</h1>
+                        <p style="margin:0;font:400 .88rem/1.55 'Public Sans';color:#4a5156">Depois do cadastro você responde a avaliação de perfil e recebe a carteira recomendada.</p>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <label style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70" for="reg-nome">Nome completo</label>
+                        <input id="reg-nome" value="{{ nome }}" onChange="{{ setNome }}" placeholder="Como consta no seu documento" style="height:42px;padding:0 12px;background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:3px;font:400 .9rem 'Public Sans';color:#14181a;outline-offset:3px">
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <label style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70" for="reg-email">E-mail</label>
+                        <input id="reg-email" type="email" value="{{ email }}" onChange="{{ setEmail }}" placeholder="nome@email.com" style="height:42px;padding:0 12px;background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:3px;font:400 .9rem 'Public Sans';color:#14181a;outline-offset:3px">
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <label style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70" for="reg-senha">Senha</label>
+                        <input id="reg-senha" type="password" value="{{ senha }}" onChange="{{ setSenha }}" placeholder="Mínimo de 8 caracteres" style="height:42px;padding:0 12px;background:#faf8f4;border:1px solid {{ bordaSenha }};border-radius:3px;font:400 .9rem 'Public Sans';color:#14181a;outline-offset:3px">
+                        <div style="display:flex;gap:3px;padding-top:2px">
+                          <sc-for list="{{ forcaSenha }}" as="b" hint-placeholder-count="4"><span style="flex:1;height:4px;background:{{ b.cor }};border-radius:3px"></span></sc-for>
+                        </div>
+                        <span style="font:400 .78rem 'Public Sans';color:#666b70">{{ forcaTexto }}</span>
+                      </div>
+                      <sc-if value="{{ erroSenhaCurta }}" hint-placeholder-val="{{ false }}">
+                        <div style="display:flex;gap:10px;padding:12px 14px;background:rgba(179,84,10,.12);border:1px solid #b3540a;border-radius:3px">
+                          <i class="bi bi-exclamation-triangle" style="font-size:15px;color:#b3540a"></i>
+                          <span style="font:400 .82rem/1.5 'Public Sans';color:#14181a">A senha precisa de 8 caracteres ou mais. Ajuste antes de criar a conta.</span>
+                        </div>
+                      </sc-if>
+                      <button onClick="{{ criarConta }}" style="height:44px;background:#1f7a4d;color:#faf8f4;border:0;border-radius:3px;font:700 .9rem 'Archivo';cursor:pointer">Criar conta</button>
+                      <p style="margin:0;font:400 .78rem/1.5 'Public Sans';color:#666b70">Ao criar a conta você concorda com os termos de uso e com a política de privacidade da AI Invest.</p>
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:14px;border-top:1px solid rgba(20,24,26,.12)">
+                        <span style="font:400 .84rem 'Public Sans';color:#4a5156">Já tem conta?</span>
+                        <button onClick="{{ irLogin }}" style="border:0;background:none;padding:0;font:700 .84rem 'Archivo';color:#14181a;cursor:pointer">Entrar</button>
+                      </div>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ eRecuperar }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:26px 24px;display:flex;flex-direction:column;gap:20px">
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Acesso</span>
+                        <h1 style="font:800 1.5rem/1.1 'Archivo';letter-spacing:-.01em">Recuperar senha</h1>
+                        <p style="margin:0;font:400 .88rem/1.55 'Public Sans';color:#4a5156">Informe o e-mail cadastrado. Enviamos um link de redefinição válido por 30 minutos.</p>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <label style="font:700 .72rem 'Archivo';letter-spacing:.06em;text-transform:uppercase;color:#666b70" for="rec-email">E-mail</label>
+                        <input id="rec-email" type="email" value="{{ email }}" onChange="{{ setEmail }}" placeholder="nome@email.com" style="height:42px;padding:0 12px;background:#faf8f4;border:1px solid {{ bordaEmail }};border-radius:3px;font:400 .9rem 'Public Sans';color:#14181a;outline-offset:3px">
+                        <sc-if value="{{ erroEmail }}" hint-placeholder-val="{{ false }}">
+                          <span style="font:400 .78rem 'Public Sans';color:#b3540a">Informe o e-mail cadastrado.</span>
+                        </sc-if>
+                      </div>
+                      <button onClick="{{ enviarLink }}" style="height:44px;background:#1f7a4d;color:#faf8f4;border:0;border-radius:3px;font:700 .9rem 'Archivo';cursor:pointer">Enviar link de redefinição</button>
+                      <div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:#f2efe8;border:1px solid rgba(20,24,26,.22);border-radius:3px">
+                        <i class="bi bi-shield-lock" style="font-size:15px;color:#4a5156"></i>
+                        <span style="font:400 .8rem/1.5 'Public Sans';color:#4a5156">Por segurança, a resposta é a mesma exista ou não uma conta com esse e-mail.</span>
+                      </div>
+                      <button onClick="{{ irLogin }}" style="align-self:flex-start;border:0;background:none;padding:0;font:700 .84rem 'Archivo';color:#14181a;cursor:pointer">Voltar para entrar</button>
+                    </div>
+                  </sc-if>
+
+                  <sc-if value="{{ eRecEnviado }}" hint-placeholder-val="{{ false }}">
+                    <div style="padding:26px 24px;display:flex;flex-direction:column;gap:18px">
+                      <i class="bi bi-check-circle" style="font-size:26px;color:#1f7a4d"></i>
+                      <div style="display:flex;flex-direction:column;gap:7px">
+                        <h1 style="font:800 1.5rem/1.1 'Archivo';letter-spacing:-.01em">Link enviado</h1>
+                        <p style="margin:0;font:400 .88rem/1.55 'Public Sans';color:#4a5156">Se existir uma conta com <strong style="font-weight:600;color:#14181a">{{ emailEnviado }}</strong>, o link de redefinição chega em alguns minutos. Ele expira em 30 minutos e só pode ser usado uma vez.</p>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:8px;padding-top:16px;border-top:1px solid rgba(20,24,26,.12)">
+                        <button onClick="{{ irLogin }}" style="height:44px;background:#1f7a4d;color:#faf8f4;border:0;border-radius:3px;font:700 .9rem 'Archivo';cursor:pointer">Voltar para entrar</button>
+                        <button onClick="{{ enviarLink }}" style="border:0;background:none;padding:6px 0;font:400 .84rem 'Public Sans';color:#1f7a4d;cursor:pointer;text-decoration:underline">Enviar de novo</button>
+                      </div>
+                    </div>
+                  </sc-if>
+                </div>
+
+                <span style="max-width:420px;font:400 .78rem/1.5 'Public Sans';color:#666b70;text-align:center">AI Invest · carteiras recomendadas revisadas mensalmente por analistas. Suporte: suporte@aiinvest.com.br</span>
+              </div>
+
+              <sc-if value="{{ f.wide }}" hint-placeholder-val="{{ true }}">
+                <div style="flex:none;width:460px;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:40px 36px;background:#f2efe8;border-left:1px solid rgba(20,24,26,.12)">
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <span style="font:700 .62rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">O que você recebe</span>
+                    <h2 style="font:700 1.15rem/1.2 'Archivo'">Uma carteira revisada e um laudo assinado, todo mês</h2>
+                  </div>
+                  <div style="background:#faf8f4;border:1px solid rgba(20,24,26,.12);border-radius:8px;overflow:hidden">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px">
+                      <span style="font:700 .88rem 'Archivo'">Carteira Moderada Estratégica</span>
+                      <span style="font:700 .66rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#666b70">Agosto 2026</span>
+                    </div>
+                    <div style="border-top:1.5px dashed rgba(20,24,26,.22);padding:14px 16px;display:flex;flex-direction:column;gap:9px">
+                      <span style="font:700 .6rem 'Archivo';letter-spacing:.08em;text-transform:uppercase;color:#666b70">Alocação por classe</span>
+                      <div style="display:flex;height:10px;border-radius:3px;overflow:hidden">
+                        <div style="width:30%;background:rgba(20,24,26,.88)"></div>
+                        <div style="width:50%;background:rgba(20,24,26,.70)"></div>
+                        <div style="width:20%;background:rgba(20,24,26,.54)"></div>
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:5px 14px;font:400 .76rem 'Public Sans';color:#4a5156;font-variant-numeric:tabular-nums">
+                        <span>Renda Fixa 30,00 %</span><span>Ações BR 50,00 %</span><span>FII 20,00 %</span>
+                      </div>
+                    </div>
+                    <sc-for list="{{ provaItens }}" as="a" hint-placeholder-count="3">
+                      <div style="display:flex;align-items:center;gap:11px;padding:11px 16px;border-top:1px solid rgba(20,24,26,.12)">
+                        <span style="flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border:1.5px solid rgba(20,24,26,.22);border-radius:3px;font:700 .58rem 'Archivo';color:#4a5156">{{ a.ini }}</span>
+                        <span style="flex:1;display:flex;flex-direction:column;min-width:0">
+                          <span style="font:600 .84rem 'Public Sans'">{{ a.nome }}</span>
+                          <span style="font:400 .72rem 'Public Sans';color:#666b70">{{ a.classe }}</span>
+                        </span>
+                        <span style="font:700 .82rem 'Archivo';font-variant-numeric:tabular-nums;color:#4a5156">{{ a.pesoFmt }}</span>
+                      </div>
+                    </sc-for>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:9px;padding:14px;background:#faf8f4;border:1px solid rgba(20,24,26,.22);border-radius:6px">
+                    <div style="display:flex;align-items:center;gap:8px;font:800 .6rem 'Archivo';letter-spacing:.07em;text-transform:uppercase;color:#4a5156"><i class="bi bi-shield-check" style="font-size:15px"></i>Aviso legal</div>
+                    <p style="margin:0;font:400 .82rem/1.55 'Public Sans';color:#4a5156">Carteira recomendada com base no perfil declarado. Não constitui oferta ou garantia de rentabilidade. Rentabilidade passada não garante resultados futuros.</p>
+                  </div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ shellSist }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;flex-direction:column;width:100%">
+              <div style="display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 20px;border-bottom:1px solid rgba(20,24,26,.12);flex:none">
+                <span style="display:flex;align-items:center;gap:9px"><span style="display:flex;align-items:center;justify-content:center;width:26px;height:26px;background:#14181a;color:#faf8f4;border-radius:3px;font:800 .72rem 'Archivo'">AI</span><span style="font:800 .88rem 'Archivo'">AI Invest</span></span>
+                <button onClick="{{ sair }}" style="border:0;background:none;font:700 .78rem 'Archivo';color:#4a5156;cursor:pointer">Sair</button>
+              </div>
+              <div style="flex:1;display:flex;align-items:center;justify-content:center;padding:{{ f.padFull }}">
+                <div style="width:100%;max-width:540px;display:flex;flex-direction:column;gap:18px">
+                  <i class="bi {{ sistIcone }}" style="font-size:28px;color:#14181a"></i>
+                  <h1 style="font:800 1.75rem/1.1 'Archivo';letter-spacing:-.01em">{{ sistTitulo }}</h1>
+                  <p style="margin:0;max-width:62ch;font:400 .92rem/1.6 'Public Sans';color:#4a5156">{{ sistTexto }}</p>
+                  <div style="display:flex;flex-wrap:wrap;gap:10px">
+                    <button onClick="{{ sistVoltar }}" style="display:flex;align-items:center;gap:9px;background:#1f7a4d;color:#faf8f4;border:0;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer">{{ sistAcao }}<i class="bi bi-arrow-right" style="font-size:14px"></i></button>
+                    <button onClick="{{ irLogin }}" style="border:1px solid #14181a;background:none;padding:11px 17px;border-radius:3px;font:700 .86rem 'Archivo';cursor:pointer">Entrar com outra conta</button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1189,7 +1376,8 @@ class Component extends DCLogic {
     qIdx: 0, qDone: false,
     abaA: 'composicao', modo: 'view', modalPub: false, drawerNova: false, drawerRent: false,
     pesos: { TD: 38.5, IT: 40, MX: 20 },
-    drawerUser: null, classeSel: 'Ações BR', relGerado: {}, toast: null
+    drawerUser: null, classeSel: 'Ações BR', relGerado: {}, toast: null,
+    email: '', senha: '', nome: '', tentou: false, recEnviado: false, emailEnviado: ''
   };
 
   dados = {
@@ -1303,6 +1491,23 @@ class Component extends DCLogic {
     return (v > 0 ? '+' : v < 0 ? '−' : '') + s + ' %';
   }
   corSinal(v) { return v > 0 ? '#1f7a4d' : v < 0 ? '#b3540a' : '#666b70'; }
+  dicaSenha(v) {
+    if (!v) return 'Use 8 caracteres ou mais, com letras e números.';
+    if (v.length < 8) return 'Faltam ' + (8 - v.length) + ' caracteres para chegar a 8.';
+    if (!/[0-9]/.test(v)) return 'Acrescente um número.';
+    if (!/[^a-zA-Z0-9]/.test(v)) return 'Um símbolo deixa a senha mais segura.';
+    if (v.length < 12) return 'Senha boa. Com 12 caracteres fica forte.';
+    return 'Senha forte.';
+  }
+  forca(v) {
+    if (!v) return 0;
+    let n = 0;
+    if (v.length >= 8) n++;
+    if (/[0-9]/.test(v)) n++;
+    if (/[^a-zA-Z0-9]/.test(v)) n++;
+    if (v.length >= 12) n++;
+    return Math.min(4, n);
+  }
   estilo(status) {
     const m = {
       ENTROU: { cor: '#1f7a4d', icone: 'bi-arrow-down-right' },
@@ -1364,7 +1569,8 @@ class Component extends DCLogic {
       carteiras: '/carteiras' + (s.drawerCart ? '?carteira=' + s.drawerCart : ''), conta: '/conta', avaliacao: '/avaliacao',
       admin: '/admin', 'admin-carteiras': '/admin/carteiras',
       'admin-carteira': '/admin/carteiras/2?aba=' + s.abaA + (s.modo !== 'view' ? '&modo=' + s.modo : ''),
-      'admin-ativos': '/admin/ativos', 'admin-usuarios': '/admin/usuarios' + (s.drawerUser ? '?usuario=' + s.drawerUser : ''), 'admin-config': '/admin/configuracoes'
+      'admin-ativos': '/admin/ativos', 'admin-usuarios': '/admin/usuarios' + (s.drawerUser ? '?usuario=' + s.drawerUser : ''), 'admin-config': '/admin/configuracoes',
+      login: '/login', 'criar-conta': '/criar-conta', recuperar: '/recuperar-senha', '403': '/403', '404': '/rota-inexistente'
     };
 
     const wide = { wide: true, narrow: false, w: '1180px', h: '860px', label: 'Desktop · 1180 (layout de 1440)', pad: '32px 24px', padTop: '0 20px', padFull: '40px 24px', kpi: 'repeat(auto-fit,minmax(190px,1fr))', dois: 'minmax(0,1.35fr) minmax(0,1fr)', cards: 'repeat(auto-fit,minmax(280px,1fr))', linha: 'minmax(0,1fr) 150px 76px', perf: 'minmax(0,1fr) 110px 100px 110px 110px', rel: 'minmax(0,1fr) 220px 120px', hist: 'minmax(0,1fr) 80px 140px', hideCell: 'block', hideFlex: 'flex', navAberta: false };
@@ -1417,8 +1623,58 @@ class Component extends DCLogic {
       btnDeskBg: s.vista === 'desktop' ? '#faf8f4' : 'transparent', btnDeskFg: s.vista === 'desktop' ? '#14181a' : 'rgba(250,248,244,.7)',
       btnAmbosBg: s.vista === 'ambos' ? '#faf8f4' : 'transparent', btnAmbosFg: s.vista === 'ambos' ? '#14181a' : 'rgba(250,248,244,.7)',
 
-      shellApp: s.rota !== 'avaliacao',
+      shellApp: ['avaliacao', 'login', 'criar-conta', 'recuperar', '403', '404'].indexOf(s.rota) < 0,
       shellFull: s.rota === 'avaliacao',
+      shellAuth: ['login', 'criar-conta', 'recuperar'].indexOf(s.rota) >= 0,
+      shellSist: s.rota === '403' || s.rota === '404',
+      eLogin: s.rota === 'login',
+      eCadastro: s.rota === 'criar-conta',
+      eRecuperar: s.rota === 'recuperar' && !s.recEnviado,
+      eRecEnviado: s.rota === 'recuperar' && s.recEnviado,
+      email: s.email, senha: s.senha, nome: s.nome, emailEnviado: s.emailEnviado,
+      erroEmail: s.tentou && !s.email,
+      erroSenha: s.tentou && !s.senha && s.rota === 'login',
+      erroCredencial: s.tentou && !!s.email && !!s.senha && s.rota === 'login',
+      erroSenhaCurta: s.tentou && s.rota === 'criar-conta' && s.senha.length > 0 && s.senha.length < 8,
+      bordaEmail: (s.tentou && !s.email) ? '#b3540a' : 'rgba(20,24,26,.12)',
+      bordaSenha: (s.tentou && ((s.rota === 'login' && !s.senha) || (s.rota === 'criar-conta' && s.senha.length > 0 && s.senha.length < 8))) ? '#b3540a' : 'rgba(20,24,26,.12)',
+      forcaSenha: [0, 1, 2, 3].map(i => ({ cor: i < this.forca(s.senha) ? 'rgba(20,24,26,.70)' : '#f2efe8' })),
+      forcaTexto: this.dicaSenha(s.senha),
+      setEmail: e => this.setState({ email: e.target.value }),
+      setSenha: e => this.setState({ senha: e.target.value }),
+      setNome: e => this.setState({ nome: e.target.value }),
+      irLogin: () => this.setState({ rota: 'login', papel: 'cliente', tentou: false, recEnviado: false }),
+      irCadastro: () => this.setState({ rota: 'criar-conta', tentou: false }),
+      irRecuperar: () => this.setState({ rota: 'recuperar', tentou: false, recEnviado: false }),
+      entrar: () => {
+        if (!s.email || !s.senha) { this.setState({ tentou: true }); return; }
+        this.setState({ tentou: false, papel: 'cliente', rota: 'painel', email: '', senha: '' });
+        this.toast('Sessão iniciada');
+      },
+      criarConta: () => {
+        if (!s.nome || !s.email || s.senha.length < 8) { this.setState({ tentou: true }); return; }
+        this.setState({ tentou: false, rota: 'avaliacao', qDone: false, qIdx: 0, papel: 'cliente' });
+        this.toast('Conta criada');
+      },
+      enviarLink: () => {
+        if (!s.email) { this.setState({ tentou: true }); return; }
+        this.setState({ tentou: false, recEnviado: true, emailEnviado: s.email });
+        this.toast('Link enviado');
+      },
+      provaItens: d.composicao.slice(0, 3).map(stat),
+      sistIcone: s.rota === '403' ? 'bi-shield-lock' : 'bi-inbox',
+      sistTitulo: s.rota === '403' ? 'Acesso restrito' : 'Página não encontrada',
+      sistTexto: s.rota === '403'
+        ? 'Sua conta não tem permissão para esta área. Se você precisa de acesso administrativo, fale com o analista responsável pela sua conta.'
+        : 'O endereço acessado não existe ou foi movido. Volte ao painel para continuar de onde parou.',
+      sistAcao: s.rota === '403' ? 'Voltar ao painel' : 'Ir para o painel',
+      sistVoltar: () => this.setState({ papel: 'cliente', rota: 'painel' }),
+      verPublico: () => this.setState({ rota: 'login', tentou: false, recEnviado: false }),
+      verSistema: () => this.setState({ rota: s.rota === '403' ? '404' : '403' }),
+      btnPubBg: ['login', 'criar-conta', 'recuperar'].indexOf(s.rota) >= 0 ? '#faf8f4' : 'transparent',
+      btnPubFg: ['login', 'criar-conta', 'recuperar'].indexOf(s.rota) >= 0 ? '#14181a' : 'rgba(250,248,244,.7)',
+      btnSistBg: (s.rota === '403' || s.rota === '404') ? '#faf8f4' : 'transparent',
+      btnSistFg: (s.rota === '403' || s.rota === '404') ? '#14181a' : 'rgba(250,248,244,.7)',
       ePainel: s.rota === 'painel', eMinhaCarteira: s.rota === 'minha-carteira', eRelatorios: s.rota === 'relatorios',
       eCatalogo: s.rota === 'carteiras', eConta: s.rota === 'conta',
       eAdminPainel: s.rota === 'admin', eAdminCarteiras: s.rota === 'admin-carteiras', eAdminCarteira: s.rota === 'admin-carteira',
